@@ -1,0 +1,47 @@
+# test  -> https://<user>.github.io/<repo>/test/   (Supabase TEST project)
+# main  -> https://<user>.github.io/<repo>/        (Supabase PRODUCTION project)
+name: Deploy
+on:
+  push:
+    branches: [test, main]
+permissions:
+  contents: write
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # GitHub Environments "test" and "production" hold the per-environment settings
+    environment: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+
+      # --- database: apply migrations + deploy Edge Functions (skipped until configured)
+      - uses: supabase/setup-cli@v1
+        if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+      - name: Supabase migrations and functions
+        if: ${{ vars.SUPABASE_PROJECT_REF != '' }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+          supabase db push
+          supabase functions deploy --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+
+      # --- frontend
+      - run: npx vite build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          destination_dir: ${{ github.ref_name == 'main' && '.' || 'test' }}
+          keep_files: true   # don't wipe /test when deploying main (and vice versa)

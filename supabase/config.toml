@@ -1,0 +1,10 @@
+# Minimal Supabase CLI config. Run `supabase init` again only if you know why.
+project_id = "scacchi-sva"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+enable_signup = false
+
+[auth.email]
+enable_signup = true
