@@ -11,7 +11,7 @@ import { useTournament } from './useTournament'
 const ACTION: Record<GameAction, { label: string; cls: string }> = {
   nuova: { label: 'nuova', cls: 'bg-green-100 text-green-800' },
   aggiorna: { label: 'aggiorna', cls: 'bg-amber-100 text-amber-800' },
-  invariata: { label: 'invariata', cls: 'bg-slate-100 text-slate-500' },
+  invariata: { label: 'invariata', cls: 'bg-stone-100 text-stone-500' },
 }
 
 export function ImportPage() {
@@ -33,7 +33,7 @@ export function ImportPage() {
   )
 
   if (!isAdmin(access)) return <Navigate to="/tornei" replace />
-  if (bundle === undefined) return <p className="text-slate-500">Caricamento…</p>
+  if (bundle === undefined) return <p className="text-stone-500">Caricamento…</p>
   if (!bundle || !section) return <p>Torneo non trovato o senza sezioni.</p>
 
   const errors = [...(parsed?.errors ?? []), ...(plan?.errors ?? [])].sort((a, b) => a.line - b.line)
@@ -56,13 +56,13 @@ export function ImportPage() {
 
   return (
     <>
-      <Link to={`/tornei/${bundle.tournament.id}`} className="text-sm text-brand">‹ {bundle.tournament.nome}</Link>
+      <Link to={`/tornei/${bundle.tournament.id}`} className="link text-sm">‹ {bundle.tournament.nome}</Link>
       <h1 className="h1">Importa abbinamenti</h1>
 
       <section className="card space-y-3 text-sm">
         <p>Carica un file CSV (anche esportato da Excel) con le colonne:</p>
-        <code className="block rounded bg-slate-100 p-2 text-xs">turno;scacchiera;bianco;nero;risultato;elo_bianco;elo_nero</code>
-        <ul className="list-disc space-y-1 pl-5 text-slate-600">
+        <code className="block rounded bg-stone-100 p-2 text-xs">turno;scacchiera;bianco;nero;risultato;elo_bianco;elo_nero</code>
+        <ul className="list-disc space-y-1 pl-5 text-stone-600">
           <li>Per il <b>BYE</b> lascia vuoto il nero o scrivi BYE.</li>
           <li>Risultato vuoto = partita in corso. Valgono 1-0, 0-1, ½-½, 1/2-1/2, 1F-0F, 0F-1F…</li>
           <li>I giocatori sono riconosciuti per nome (anche con nome e cognome invertiti); quelli nuovi vengono aggiunti.</li>
@@ -110,7 +110,7 @@ export function ImportPage() {
               <ul className="space-y-1 text-sm">
                 {r.games.map((g) => (
                   <li key={g.scacchiera} className="flex items-center gap-2">
-                    <span className="w-5 text-slate-400">{g.scacchiera}</span>
+                    <span className="w-5 text-stone-400">{g.scacchiera}</span>
                     <span className="min-w-0 flex-1 truncate">{g.bianco} – {g.nero ?? 'BYE'}</span>
                     <span className="font-semibold">{g.risultato === '*' ? '–' : resultLabel(g.risultato, !g.nero)}</span>
                     <span className={`chip ${ACTION[g.action].cls}`}>{ACTION[g.action].label}</span>

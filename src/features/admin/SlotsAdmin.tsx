@@ -29,7 +29,7 @@ export function SlotsAdmin() {
       </form>
       {slots.map((s) => (
         <div key={s.id} className="card flex items-center justify-between">
-          <span>{s.nome} {s.ora_inizio && <span className="text-sm text-slate-500">{s.ora_inizio.slice(0, 5)}–{s.ora_fine?.slice(0, 5)}</span>}</span>
+          <span>{s.nome} {s.ora_inizio && <span className="text-sm text-stone-500">{s.ora_inizio.slice(0, 5)}–{s.ora_fine?.slice(0, 5)}</span>}</span>
           <button className={s.attivo ? 'btn-secondary min-h-10' : 'btn-primary min-h-10'} onClick={async () => { await api.setSlotActive(s.id, !s.attivo); load() }}>{s.attivo ? 'Disattiva' : 'Attiva'}</button>
         </div>
       ))}

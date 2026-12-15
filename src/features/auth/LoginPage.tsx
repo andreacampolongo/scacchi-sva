@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { api } from '../../data'
 import { useAuth } from '../../lib/auth'
+import { Logo } from '../../components/Logo'
 
 const redirectTo = () => window.location.href.split('#')[0]
 
@@ -12,12 +13,13 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-6 p-6">
-      <div className="text-center">
-        <div className="text-6xl">♞</div>
-        <h1 className="h1 mt-2">Scacchi Valle dell'Aniene</h1>
+      <div className="flex flex-col items-center text-center">
+        <Logo size={112} />
+        <h1 className="h1 mt-4">Scacchi Valle dell'Aniene</h1>
+        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Associazione Sportiva Dilettantistica</p>
       </div>
       {api.mode === 'demo' ? <DemoLogin /> : <RealLogin />}
-      <a href="#/privacy" className="text-center text-sm text-slate-500 underline">Informativa privacy</a>
+      <a href="#/privacy" className="text-center text-sm text-stone-500 underline">Informativa privacy</a>
     </div>
   )
 }
@@ -25,17 +27,17 @@ export function LoginPage() {
 function DemoLogin() {
   return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
+      <p className="rounded-xl border border-accent bg-sand/60 p-3 text-sm">
         <b>Modalità demo.</b> I dati sono di esempio e restano solo su questo dispositivo. Scegli con chi entrare:
       </p>
       {api.demoAccounts!().map((a) => (
-        <button key={a.id} className="card block w-full text-left" onClick={() => api.demoSignIn!(a.id)}>
+        <button key={a.id} className="card block w-full text-left transition hover:ring-accent" onClick={() => api.demoSignIn!(a.id)}>
           <div className="font-semibold">{a.label}</div>
-          <div className="text-xs text-slate-500">{a.descr}</div>
+          <div className="text-xs text-stone-500">{a.descr}</div>
         </button>
       ))}
       <button
-        className="w-full text-sm text-slate-500 underline"
+        className="w-full text-sm text-stone-500 underline"
         onClick={() => { if (confirm('Ripristinare i dati demo iniziali?')) api.demoReset!() }}
       >
         Ripristina dati demo
@@ -72,10 +74,10 @@ function RealLogin() {
         </div>
       )}
       <button className="btn-primary w-full" disabled={busy}>{mode === 'link' ? 'Inviami il link di accesso' : 'Accedi'}</button>
-      <button type="button" className="w-full text-sm text-brand underline" onClick={() => setMode(mode === 'link' ? 'password' : 'link')}>
+      <button type="button" className="link w-full text-sm underline" onClick={() => setMode(mode === 'link' ? 'password' : 'link')}>
         {mode === 'link' ? 'Preferisco usare la password' : 'Preferisco ricevere un link via email'}
       </button>
-      {msg && <p className="rounded-lg bg-slate-100 p-3 text-sm">{msg}</p>}
+      {msg && <p className="rounded-lg bg-stone-100 p-3 text-sm">{msg}</p>}
     </form>
   )
 }

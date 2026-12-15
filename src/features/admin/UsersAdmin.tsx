@@ -35,10 +35,10 @@ export function UsersAdmin() {
         <article key={r.id} className="card space-y-2">
           <button className="w-full text-left" onClick={() => setOpen(open === r.id ? null : r.id)}>
             <div className="font-semibold">{r.nome} {r.cognome}</div>
-            <div className="text-xs text-slate-500">{r.email}</div>
+            <div className="text-xs text-stone-500">{r.email}</div>
             <div className="mt-1 flex flex-wrap gap-1">
               {r.roles.map((x) => <span key={x} className="chip">{x}</span>)}
-              {r.groupIds.map((g) => <span key={g} className="chip bg-amber-100">corso:{slug(g)}</span>)}
+              {r.groupIds.map((g) => <span key={g} className="chip bg-brand text-accent">corso:{slug(g)}</span>)}
             </div>
           </button>
           {open === r.id && (

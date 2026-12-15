@@ -19,15 +19,15 @@ export function TournamentList() {
         {isAdmin(access) && <Link to="nuovo" className="btn-primary min-h-10">+ Nuovo</Link>}
       </div>
       <MyGameCard />
-      {items === null && <p className="text-slate-500">Caricamento…</p>}
-      {items?.length === 0 && <p className="text-slate-500">Nessun torneo disponibile.</p>}
+      {items === null && <p className="text-stone-500">Caricamento…</p>}
+      {items?.length === 0 && <p className="text-stone-500">Nessun torneo disponibile.</p>}
       {items?.map((t) => (
         <Link key={t.id} to={t.id} className="card block">
           <div className="flex items-start justify-between gap-2">
             <h2 className="h2">{t.nome}</h2>
-            <span className={`chip ${t.stato === 'in_corso' ? 'bg-green-100 text-green-800' : ''}`}>{STATO_TORNEO[t.stato]}</span>
+            <span className={`chip ${t.stato === 'in_corso' ? 'bg-brand text-accent' : ''}`}>{STATO_TORNEO[t.stato]}</span>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-stone-500">
             {fmtDate(fromIso(t.data_inizio))}{t.data_fine && t.data_fine !== t.data_inizio ? ` – ${fmtDate(fromIso(t.data_fine))}` : ''}
             {t.luogo ? ` · ${t.luogo}` : ''}{t.cadenza ? ` · ${t.cadenza}` : ''}
           </p>

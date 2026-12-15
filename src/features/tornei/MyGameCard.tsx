@@ -26,8 +26,8 @@ export function MyGameCard() {
       {mine.map(({ b, m }) => {
         const opp = m!.color === 'white' ? m!.game.nero_id : m!.game.bianco_id
         return (
-          <Link key={b.tournament.id} to={`/tornei/${b.tournament.id}/partita/${m!.game.id}`} className="card block bg-brand text-white ring-0">
-            <div className="text-xs uppercase tracking-wide opacity-80">La tua partita · {b.tournament.nome}</div>
+          <Link key={b.tournament.id} to={`/tornei/${b.tournament.id}/partita/${m!.game.id}`} className="card block border-l-4 border-accent bg-brand text-white ring-0">
+            <div className="text-xs font-semibold uppercase tracking-wide text-accent">La tua partita · {b.tournament.nome}</div>
             <div className="mt-1 text-lg font-bold">Turno {m!.round.numero} · Scacchiera {m!.game.scacchiera}</div>
             <div>
               {m!.color === 'white' ? '♔ Bianco' : '♚ Nero'} contro <b>{playerName(b, opp)}</b>
