@@ -48,8 +48,9 @@ export function TournamentDetail() {
           {t.luogo ? ` · ${t.luogo}` : ''}{t.cadenza ? ` · ${t.cadenza}` : ''}{t.num_turni ? ` · ${t.num_turni} turni` : ''}
         </p>
         {admin && (
-          <div className="flex gap-2 pt-1">
-            <Link to="modifica" className="btn-secondary min-h-10">Modifica torneo e giocatori</Link>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link to="modifica" className="btn-secondary min-h-10">Modifica</Link>
+            <Link to="importa" className="btn-secondary min-h-10">⬆ Importa CSV</Link>
             <button className="btn-secondary min-h-10" onClick={() => downloadText(`${fileSafe(t.nome)}.pgn`, exportPgn(bundle, bundle.games))}>⬇ PGN</button>
           </div>
         )}
@@ -153,10 +154,12 @@ function GameRow({ bundle, game, admin, mine }: { bundle: TournamentBundle; game
       {admin ? (
         <select className="input w-28 min-h-11 px-2 text-sm" value={game.risultato} aria-label="Risultato"
           onChange={async (e) => report(await api.saveGame({ ...game, risultato: e.target.value as Result }))}>
-          {RESULTS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          {(game.nero_id ? RESULTS : RESULTS.filter((r) => ['+/-', '1/2-1/2', '-/-'].includes(r.value))).map((r) => (
+            <option key={r.value} value={r.value}>{game.nero_id ? r.label : resultLabel(r.value, true)}</option>
+          ))}
         </select>
       ) : (
-        <span className="w-20 text-right font-semibold">{game.risultato === '*' ? '–' : resultLabel(game.risultato)}</span>
+        <span className="w-20 text-right font-semibold">{game.risultato === '*' ? '–' : resultLabel(game.risultato, !game.nero_id)}</span>
       )}
       {game.pgn && <span title="PGN disponibile" aria-label="PGN disponibile">📄</span>}
     </li>

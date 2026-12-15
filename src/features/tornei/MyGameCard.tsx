@@ -31,7 +31,7 @@ export function MyGameCard() {
             <div className="mt-1 text-lg font-bold">Turno {m!.round.numero} · Scacchiera {m!.game.scacchiera}</div>
             <div>
               {m!.color === 'white' ? '♔ Bianco' : '♚ Nero'} contro <b>{playerName(b, opp)}</b>
-              {m!.game.risultato !== '*' && <> · {resultLabel(m!.game.risultato)}</>}
+              {m!.game.risultato !== '*' && <> · {resultLabel(m!.game.risultato, !m!.game.nero_id)}</>}
             </div>
           </Link>
         )
