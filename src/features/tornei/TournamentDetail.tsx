@@ -29,7 +29,7 @@ export function TournamentDetail() {
     }
   }, [bundle, sectionId, profile])
 
-  if (bundle === undefined) return <p className="text-slate-500">Caricamento…</p>
+  if (bundle === undefined) return <p className="text-stone-500">Caricamento…</p>
   if (bundle === null) return <p>Torneo non trovato o non visibile. <Link to="/tornei" className="underline">Torna ai tornei</Link></p>
 
   const t = bundle.tournament
@@ -37,13 +37,13 @@ export function TournamentDetail() {
 
   return (
     <>
-      <Link to="/tornei" className="text-sm text-brand">‹ Tornei</Link>
+      <Link to="/tornei" className="link text-sm">‹ Tornei</Link>
       <header className="space-y-1">
         <div className="flex items-start justify-between gap-2">
           <h1 className="h1">{t.nome}</h1>
           <span className="chip">{STATO_TORNEO[t.stato]}</span>
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-stone-500">
           {fmtDate(fromIso(t.data_inizio))}{t.data_fine && t.data_fine !== t.data_inizio ? ` – ${fmtDate(fromIso(t.data_fine))}` : ''}
           {t.luogo ? ` · ${t.luogo}` : ''}{t.cadenza ? ` · ${t.cadenza}` : ''}{t.num_turni ? ` · ${t.num_turni} turni` : ''}
         </p>
@@ -57,7 +57,7 @@ export function TournamentDetail() {
       </header>
 
       {mine && (
-        <Link to={`partita/${mine.game.id}`} className="card block bg-brand text-white ring-0">
+        <Link to={`partita/${mine.game.id}`} className="card block border-l-4 border-accent bg-brand text-white ring-0">
           <b>La tua partita</b> · turno {mine.round.numero}, scacchiera {mine.game.scacchiera},{' '}
           {mine.color === 'white' ? 'col bianco' : 'col nero'} contro {playerName(bundle, mine.color === 'white' ? mine.game.nero_id : mine.game.bianco_id)} ›
         </Link>
@@ -71,13 +71,13 @@ export function TournamentDetail() {
         </div>
       )}
 
-      <nav className="grid grid-cols-3 gap-1 rounded-xl bg-slate-200 p-1">
+      <nav className="grid grid-cols-3 gap-1 rounded-xl bg-sand p-1">
         {(['turni', 'classifica', 'giocatori'] as Tab[]).map((x) => (
-          <button key={x} onClick={() => setTab(x)} className={`min-h-10 rounded-lg text-sm font-semibold capitalize ${tab === x ? 'bg-white shadow' : 'text-slate-600'}`}>{x}</button>
+          <button key={x} onClick={() => setTab(x)} className={`min-h-10 rounded-lg text-sm font-semibold capitalize ${tab === x ? 'bg-white shadow' : 'text-stone-600'}`}>{x}</button>
         ))}
       </nav>
 
-      {!section && <p className="text-slate-500">{admin ? 'Aggiungi una sezione da "Modifica torneo".' : 'Nessuna informazione disponibile.'}</p>}
+      {!section && <p className="text-stone-500">{admin ? 'Aggiungi una sezione da "Modifica torneo".' : 'Nessuna informazione disponibile.'}</p>}
       {section && tab === 'turni' && <Rounds bundle={bundle} sectionId={section.id} admin={admin} myPlayerId={bundle.players.find((p) => p.user_id === profile?.id)?.id} />}
       {section && tab === 'classifica' && <Standings bundle={bundle} sectionId={section.id} />}
       {section && tab === 'giocatori' && <Players bundle={bundle} sectionId={section.id} />}
@@ -100,13 +100,13 @@ function Rounds({ bundle, sectionId, admin, myPlayerId }: { bundle: TournamentBu
       <div className="flex flex-wrap gap-2">
         {rounds.map((r) => (
           <button key={r.id} onClick={() => setRoundId(r.id)}
-            className={`min-h-11 min-w-11 rounded-xl font-semibold ${round?.id === r.id ? 'bg-brand text-white' : 'bg-white ring-1 ring-slate-200'} ${r.stato === 'bozza' ? 'opacity-60' : ''}`}>
+            className={`min-h-11 min-w-11 rounded-xl font-semibold ${round?.id === r.id ? 'bg-brand text-white' : 'bg-white ring-1 ring-stone-200'} ${r.stato === 'bozza' ? 'opacity-60' : ''}`}>
             {r.numero}
           </button>
         ))}
         {admin && <button className="btn-secondary min-h-11" onClick={addRound}>+ Turno</button>}
       </div>
-      {!round && <p className="text-slate-500">Nessun turno pubblicato.</p>}
+      {!round && <p className="text-stone-500">Nessun turno pubblicato.</p>}
       {round && <RoundView bundle={bundle} round={round} admin={admin} myPlayerId={myPlayerId} />}
     </>
   )
@@ -121,7 +121,7 @@ function RoundView({ bundle, round, admin, myPlayerId }: { bundle: TournamentBun
     <section className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="h2">Turno {round.numero}</h2>
-        <span className="text-sm text-slate-500">{done}/{games.length} risultati</span>
+        <span className="text-sm text-stone-500">{done}/{games.length} risultati</span>
       </div>
       {admin && (
         <div className="card space-y-2">
@@ -146,7 +146,7 @@ function RoundView({ bundle, round, admin, myPlayerId }: { bundle: TournamentBun
 function GameRow({ bundle, game, admin, mine }: { bundle: TournamentBundle; game: Game; admin: boolean; mine: boolean }) {
   return (
     <li className={`card flex items-center gap-3 p-3 ${mine ? 'ring-2 ring-accent' : ''}`}>
-      <span className="w-6 text-center text-sm font-bold text-slate-400">{game.scacchiera}</span>
+      <span className="w-6 text-center text-sm font-bold text-stone-400">{game.scacchiera}</span>
       <Link to={`partita/${game.id}`} className="min-w-0 flex-1">
         <div className="truncate">♔ {playerName(bundle, game.bianco_id)}</div>
         <div className="truncate">♚ {playerName(bundle, game.nero_id)}</div>
@@ -212,22 +212,22 @@ function Standings({ bundle, sectionId }: { bundle: TournamentBundle; sectionId:
   return (
     <div className="card overflow-hidden p-0">
       <table className="w-full text-sm">
-        <thead className="bg-slate-100 text-left text-xs uppercase text-slate-500">
+        <thead className="bg-brand text-left text-xs uppercase tracking-wide text-accent">
           <tr><th className="p-2">#</th><th className="p-2">Giocatore</th><th className="p-2 text-right">Elo</th><th className="p-2 text-right">Pt</th><th className="p-2 text-right">G</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.player.id} className="border-t border-slate-100">
+            <tr key={r.player.id} className="border-t border-stone-100">
               <td className="p-2 font-semibold">{r.rank}</td>
               <td className="p-2">{r.player.nome}</td>
-              <td className="p-2 text-right text-slate-500">{r.player.elo ?? ''}</td>
+              <td className="p-2 text-right text-stone-500">{r.player.elo ?? ''}</td>
               <td className="p-2 text-right font-bold">{fmtPoints(r.points)}</td>
-              <td className="p-2 text-right text-slate-500">{r.played}</td>
+              <td className="p-2 text-right text-stone-500">{r.played}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="p-2 text-xs text-slate-400">Classifica provvisoria per punti. Gli spareggi ufficiali arriveranno con l'import dal programma di abbinamento.</p>
+      <p className="p-2 text-xs text-stone-400">Classifica provvisoria per punti. Gli spareggi ufficiali arriveranno con l'import dal programma di abbinamento.</p>
     </div>
   )
 }
@@ -235,14 +235,14 @@ function Standings({ bundle, sectionId }: { bundle: TournamentBundle; sectionId:
 function Players({ bundle, sectionId }: { bundle: TournamentBundle; sectionId: string }) {
   const ps = bundle.players.filter((p) => p.section_id === sectionId)
   return (
-    <ul className="card divide-y divide-slate-100 p-0 text-sm">
+    <ul className="card divide-y divide-stone-100 p-0 text-sm">
       {ps.map((p) => (
         <li key={p.id} className="flex justify-between p-3">
-          <span><span className="mr-2 text-slate-400">{p.numero_partenza}</span>{p.nome}</span>
-          <span className="text-slate-500">{p.elo ?? ''}</span>
+          <span><span className="mr-2 text-stone-400">{p.numero_partenza}</span>{p.nome}</span>
+          <span className="text-stone-500">{p.elo ?? ''}</span>
         </li>
       ))}
-      {ps.length === 0 && <li className="p-3 text-slate-500">Nessun giocatore iscritto.</li>}
+      {ps.length === 0 && <li className="p-3 text-stone-500">Nessun giocatore iscritto.</li>}
     </ul>
   )
 }

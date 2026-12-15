@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth'
 import { visibleSections } from '../../lib/permissions'
 import { fmtDay, isoDay } from '../../lib/dates'
 import { MyGameCard } from '../tornei/MyGameCard'
+import { IconBook, IconTrophy } from '../../components/Icons'
 
 export function HomePage() {
   const { profile, access } = useAuth()
@@ -41,19 +42,19 @@ export function HomePage() {
               </button>
             )
           })}
-          <Link to="/presenze" className="block text-center text-sm text-brand underline">Scegli fascia oraria o altri giorni</Link>
+          <Link to="/presenze" className="link block text-center text-sm underline">Scegli fascia oraria o altri giorni</Link>
         </section>
       )}
       {sections.includes('tornei') && (
         <Link to="/tornei" className="card block">
-          <h2 className="h2">🏆 Tornei</h2>
-          <p className="text-sm text-slate-500">Abbinamenti, risultati e classifiche</p>
+          <h2 className="h2 flex items-center gap-2"><span className="text-gold-dark"><IconTrophy /></span>Tornei</h2>
+          <p className="text-sm text-stone-500">Abbinamenti, risultati e classifiche</p>
         </Link>
       )}
       {sections.includes('didattica') && (
         <Link to="/didattica" className="card block">
-          <h2 className="h2">📚 Didattica</h2>
-          <p className="text-sm text-slate-500">I materiali del tuo corso</p>
+          <h2 className="h2 flex items-center gap-2"><span className="text-gold-dark"><IconBook /></span>Didattica</h2>
+          <p className="text-sm text-stone-500">I materiali del tuo corso</p>
         </Link>
       )}
     </>

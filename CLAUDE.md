@@ -8,3 +8,4 @@
 - Permissions are enforced by RLS; UI checks in `src/lib/permissions.ts` are cosmetic. Every new table needs RLS + a case in `supabase/tests/rls.test.ts`.
 - Scoresheet photos and PGN editing are **admin-only** (club decision, Dec 2026); players can't see the photos.
 - Run `npm run typecheck && npm test` before committing.
+- Look: club palette from the logo (ink #1c1a17, gold #c39a5f, cream #f7f2e9) as Tailwind theme tokens in `src/index.css` (brand, accent, gold-dark, cream, sand). Use those tokens and `src/components/Icons.tsx`, not raw colours or emoji. `src/components/Logo.tsx` is a redrawn SVG of the logo: swap in the official vector file when the club provides it.

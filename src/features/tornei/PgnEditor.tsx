@@ -32,7 +32,7 @@ export function PgnEditor({ bundle, game, onSaved }: { bundle: TournamentBundle;
   return (
     <section className="card space-y-3">
       <h2 className="h2">Inserisci / correggi PGN</h2>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-stone-500">
         {playerName(bundle, game.bianco_id)} – {playerName(bundle, game.nero_id)}. Le intestazioni (evento, data, turno, giocatori, Elo) vengono compilate in automatico.
       </p>
       <textarea className="input min-h-40 py-2 font-mono text-sm" value={text} onChange={(e) => setText(e.target.value)}

@@ -18,10 +18,10 @@ export function TournamentForm() {
   const { access } = useAuth()
   const { bundle, reload } = useTournament(id)
   if (!isAdmin(access)) return <Navigate to="/tornei" replace />
-  if (id && bundle === undefined) return <p className="text-slate-500">Caricamento…</p>
+  if (id && bundle === undefined) return <p className="text-stone-500">Caricamento…</p>
   return (
     <>
-      <Link to={id ? `/tornei/${id}` : '/tornei'} className="text-sm text-brand">‹ Indietro</Link>
+      <Link to={id ? `/tornei/${id}` : '/tornei'} className="link text-sm">‹ Indietro</Link>
       <h1 className="h1">{id ? 'Modifica torneo' : 'Nuovo torneo'}</h1>
       <Details initial={bundle?.tournament ?? blank()} id={id} onSaved={reload} />
       {bundle && <Sections bundle={bundle} />}
@@ -72,7 +72,7 @@ function Details({ initial, id, onSaved }: { initial: NewTournament; id?: string
         Visibile a tutti i soci (altrimenti solo agli iscritti)</label>
       <button className="btn-primary w-full">{id ? 'Salva' : 'Crea torneo'}</button>
       {msg && <p className="text-sm">{msg}</p>}
-      <p className="text-xs text-slate-500">In stato "Bozza" il torneo è visibile solo agli admin.</p>
+      <p className="text-xs text-stone-500">In stato "Bozza" il torneo è visibile solo agli admin.</p>
     </form>
   )
 }
@@ -127,7 +127,7 @@ function Players({ bundle }: { bundle: TournamentBundle }) {
   return (
     <section className="card space-y-3">
       <h2 className="h2">Giocatori ({bundle.players.length})</h2>
-      <form onSubmit={add} className="space-y-2 rounded-xl bg-slate-50 p-3">
+      <form onSubmit={add} className="space-y-2 rounded-xl bg-stone-50 p-3">
         <select className="input" value={p.user_id ?? ''} onChange={(e) => pickUser(e.target.value)}>
           <option value="">Giocatore senza account (esterno)</option>
           {users.filter((u) => !linked.has(u.id)).map((u) => <option key={u.id} value={u.id}>{u.cognome} {u.nome}</option>)}
@@ -142,12 +142,12 @@ function Players({ bundle }: { bundle: TournamentBundle }) {
         </div>
         <button className="btn-primary w-full">Aggiungi giocatore</button>
       </form>
-      <ul className="divide-y divide-slate-100 text-sm">
+      <ul className="divide-y divide-stone-100 text-sm">
         {bundle.players.map((x) => (
           <li key={x.id} className="flex items-center justify-between gap-2 py-2">
             <span>
-              <span className="mr-2 text-slate-400">{x.numero_partenza}</span>{x.nome}
-              {x.elo ? <span className="ml-2 text-slate-500">{x.elo}</span> : null}
+              <span className="mr-2 text-stone-400">{x.numero_partenza}</span>{x.nome}
+              {x.elo ? <span className="ml-2 text-stone-500">{x.elo}</span> : null}
               {x.user_id && <span className="chip ml-2">account</span>}
               {bundle.sections.length > 1 && <span className="chip ml-2">{bundle.sections.find((s) => s.id === x.section_id)?.nome}</span>}
             </span>

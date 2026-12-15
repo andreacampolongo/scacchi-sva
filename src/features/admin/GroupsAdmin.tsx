@@ -29,7 +29,7 @@ export function GroupsAdmin() {
         <input className="input" placeholder="Nuovo corso, es. Daniele Pirozzini" required value={nome} onChange={(e) => setNome(e.target.value)} />
         <button className="btn-primary">Crea</button>
       </form>
-      <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+      <p className="rounded-lg border-l-4 border-accent bg-sand/50 p-3 text-xs">
         Attenzione: chi possiede il link di una cartella OneDrive condivisa può aprirla, anche se non è iscritto al corso.
       </p>
       {groups.map((g) => (

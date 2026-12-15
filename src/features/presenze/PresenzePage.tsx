@@ -44,7 +44,7 @@ export function PresenzePage() {
           const on = mine.some((a) => a.giorno === key)
           return (
             <button key={key} onClick={() => setSelected(key)}
-              className={`min-h-14 rounded-xl text-xs ${selected === key ? 'bg-brand text-white' : 'bg-white ring-1 ring-slate-200'}`}>
+              className={`min-h-14 rounded-xl text-xs ${selected === key ? 'bg-brand text-white' : 'bg-white ring-1 ring-stone-200'}`}>
               {fmtShort(d).split(' ')[0]}<br /><b>{d.getDate()}</b>{on && <div>●</div>}
             </button>
           )
@@ -66,14 +66,14 @@ export function PresenzePage() {
         <section className="card space-y-2">
           <h2 className="h2">Presenti: {new Set(others.map((a) => a.user_id)).size}</h2>
           {slots.map((s) => (
-            <p key={s.id} className="text-sm text-slate-600">{s.nome}: <b>{others.filter((a) => a.slot_id === s.id).length}</b></p>
+            <p key={s.id} className="text-sm text-stone-600">{s.nome}: <b>{others.filter((a) => a.slot_id === s.id).length}</b></p>
           ))}
-          <ul className="divide-y divide-slate-100 text-sm">
+          <ul className="divide-y divide-stone-100 text-sm">
             {others.map((a) => (
               <li key={a.id} className="py-2">
                 {a.nome} {a.cognome}
                 {a.slot_id && <span className="chip ml-2">{slots.find((s) => s.id === a.slot_id)?.nome}</span>}
-                {a.nota && <div className="text-slate-500">{a.nota}</div>}
+                {a.nota && <div className="text-stone-500">{a.nota}</div>}
               </li>
             ))}
           </ul>
