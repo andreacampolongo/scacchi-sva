@@ -1,6 +1,6 @@
 import { Navigate, NavLink, Outlet } from 'react-router'
+import { api } from '../data'
 import { useAuth } from '../lib/auth'
-import { isConfigured } from '../lib/supabase'
 import { visibleSections, type Section } from '../lib/permissions'
 import { ConsentPage } from '../features/privacy/ConsentPage'
 
@@ -13,19 +13,21 @@ const NAV: Record<Section, { label: string; icon: string; to: string }> = {
 }
 
 export function Layout() {
-  const { loading, session, profile, access, signOut } = useAuth()
+  const { loading, profile, access, signOut } = useAuth()
 
-  if (!isConfigured) return <NotConfigured />
   if (loading) return <div className="grid h-full place-items-center text-slate-500">Caricamento…</div>
-  if (!session) return <Navigate to="/login" replace />
-  if (profile && !profile.consenso_privacy_at) return <ConsentPage />
+  if (!profile) return <Navigate to="/login" replace />
+  if (!profile.consenso_privacy_at) return <ConsentPage />
 
   const sections = visibleSections(access)
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-brand px-4 py-3 text-white">
-        <span className="font-bold">S.V.A. Scacchi</span>
-        <button className="text-sm underline" onClick={signOut}>Esci</button>
+      <header className="sticky top-0 z-10 bg-brand text-white">
+        {api.mode === 'demo' && <div className="bg-amber-400 px-4 py-1 text-center text-xs font-semibold text-amber-950">MODALITÀ DEMO · {profile.nome} {profile.cognome}</div>}
+        <div className="flex items-center justify-between px-4 py-3">
+          <span className="font-bold">S.V.A. Scacchi</span>
+          <button className="text-sm underline" onClick={signOut}>{api.mode === 'demo' ? 'Cambia utente' : 'Esci'}</button>
+        </div>
       </header>
       <main className="flex-1 space-y-4 p-4 pb-28">
         <Outlet />
@@ -37,9 +39,7 @@ export function Layout() {
               <NavLink
                 to={NAV[s].to}
                 end={s === 'home'}
-                className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand' : 'text-slate-500'}`
-                }
+                className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand' : 'text-slate-500'}`}
               >
                 <span className="text-xl" aria-hidden>{NAV[s].icon}</span>
                 {NAV[s].label}
@@ -48,18 +48,6 @@ export function Layout() {
           ))}
         </ul>
       </nav>
-    </div>
-  )
-}
-
-function NotConfigured() {
-  return (
-    <div className="mx-auto max-w-md space-y-3 p-6">
-      <h1 className="h1">Configurazione mancante</h1>
-      <p>
-        Mancano <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code>. Copia <code>.env.example</code> in{' '}
-        <code>.env.local</code> e segui <code>docs/SETUP.md</code>.
-      </p>
     </div>
   )
 }

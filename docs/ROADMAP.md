@@ -2,9 +2,9 @@
 
 | Fase | Contenuto | Stato |
 |---|---|---|
-| 0 | Repo, branch, CI/CD, login, ruoli e permessi (RLS), tutte le sezioni, privacy, dati demo | ✅ codice pronto, da collegare a Supabase |
-| 1 | Tornei: gestione admin, turni, abbinamenti manuali, risultati, classifica, turno live, "la mia partita", PGN (admin), export | ⏳ |
-| 2 | Formulari: foto → PGN con Claude (solo admin), scacchiera di correzione | ⏳ |
+| 0 | Repo, branch, CI/CD, login, ruoli e permessi (RLS), tutte le sezioni, privacy, modalità demo | ✅ (Supabase da collegare) |
+| 1 | Tornei: gestione admin, turni, abbinamenti manuali, risultati, classifica, turno live, "la mia partita", PGN (admin) con validazione e notazione italiana, export | ✅ (provato in demo) |
+| 2 | Formulari: foto → PGN con Claude (solo admin), scacchiera di correzione | ⏳ serve Supabase (la chiave API va tenuta su un server). Già disponibile il ripiego manuale "Istruzioni per Claude" |
 | 3 | Import abbinamenti TRF / CSV | ⏳ |
 | 4 | Presenze e Didattica complete | ⏳ |
 | 5 | APK Android, notifiche | ⏳ |

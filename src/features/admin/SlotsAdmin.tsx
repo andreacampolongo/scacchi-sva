@@ -1,7 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { supabase } from '../../lib/supabase'
-
-interface Slot { id: string; nome: string; ora_inizio: string | null; ora_fine: string | null; ordine: number; attivo: boolean }
+import { api, type Slot } from '../../data'
 
 export function SlotsAdmin() {
   const [slots, setSlots] = useState<Slot[]>([])
@@ -9,17 +7,13 @@ export function SlotsAdmin() {
   const [da, setDa] = useState('')
   const [a, setA] = useState('')
 
-  const load = () => supabase.from('time_slots').select('*').order('ordine').then(({ data }) => setSlots(data ?? []))
+  const load = () => api.listSlots(true).then(setSlots)
   useEffect(() => { load() }, [])
 
   async function add(e: FormEvent) {
     e.preventDefault()
-    await supabase.from('time_slots').insert({ nome, ora_inizio: da || null, ora_fine: a || null, ordine: slots.length })
+    await api.addSlot({ nome, ora_inizio: da || null, ora_fine: a || null, ordine: slots.length })
     setNome(''); setDa(''); setA('')
-    load()
-  }
-  async function toggle(s: Slot) {
-    await supabase.from('time_slots').update({ attivo: !s.attivo }).eq('id', s.id)
     load()
   }
 
@@ -36,7 +30,7 @@ export function SlotsAdmin() {
       {slots.map((s) => (
         <div key={s.id} className="card flex items-center justify-between">
           <span>{s.nome} {s.ora_inizio && <span className="text-sm text-slate-500">{s.ora_inizio.slice(0, 5)}–{s.ora_fine?.slice(0, 5)}</span>}</span>
-          <button className={s.attivo ? 'btn-secondary min-h-10' : 'btn-primary min-h-10'} onClick={() => toggle(s)}>{s.attivo ? 'Disattiva' : 'Attiva'}</button>
+          <button className={s.attivo ? 'btn-secondary min-h-10' : 'btn-primary min-h-10'} onClick={async () => { await api.setSlotActive(s.id, !s.attivo); load() }}>{s.attivo ? 'Disattiva' : 'Attiva'}</button>
         </div>
       ))}
     </>

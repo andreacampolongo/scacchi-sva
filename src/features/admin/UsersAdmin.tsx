@@ -1,89 +1,65 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { supabase } from '../../lib/supabase'
+import { api, type Group, type UserRow } from '../../data'
 import type { Role } from '../../lib/permissions'
 
 const ROLES: Role[] = ['admin', 'associato', 'torneo', 'istruttore']
-
-interface Row {
-  id: string; nome: string; cognome: string; email: string | null
-  user_roles: { role: Role }[]
-  group_members: { group_id: string }[]
-}
-interface Group { id: string; slug: string; nome: string }
+const report = (e: string | null) => { if (e) alert(e) }
 
 export function UsersAdmin() {
-  const [rows, setRows] = useState<Row[]>([])
+  const [rows, setRows] = useState<UserRow[]>([])
   const [groups, setGroups] = useState<Group[]>([])
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<string | null>(null)
 
   const load = async () => {
-    const [u, g] = await Promise.all([
-      supabase.from('profiles').select('id,nome,cognome,email,user_roles(role),group_members(group_id)').order('cognome'),
-      supabase.from('course_groups').select('id,slug,nome').order('nome'),
-    ])
-    setRows((u.data as unknown as Row[]) ?? [])
-    setGroups(g.data ?? [])
+    const [u, g] = await Promise.all([api.listUsers(), api.listGroups()])
+    setRows(u)
+    setGroups(g)
   }
   useEffect(() => { load() }, [])
 
-  async function toggleRole(uid: string, role: Role, on: boolean) {
-    if (on) await supabase.from('user_roles').delete().match({ user_id: uid, role })
-    else await supabase.from('user_roles').insert({ user_id: uid, role })
-    load()
-  }
-  async function toggleGroup(uid: string, gid: string, on: boolean) {
-    if (on) await supabase.from('group_members').delete().match({ user_id: uid, group_id: gid })
-    else await supabase.from('group_members').insert({ user_id: uid, group_id: gid })
-    load()
-  }
-  async function remove(r: Row) {
+  async function remove(r: UserRow) {
     if (!confirm(`Cancellare definitivamente ${r.nome} ${r.cognome} e tutti i suoi dati? L'operazione non si può annullare.`)) return
-    const { error } = await supabase.functions.invoke('delete-user', { body: { user_id: r.id } })
-    if (error) alert('Errore nella cancellazione')
+    report(await api.deleteUser(r.id))
     load()
   }
 
   const filtered = rows.filter((r) => `${r.nome} ${r.cognome} ${r.email}`.toLowerCase().includes(q.toLowerCase()))
-  const gName = (id: string) => groups.find((g) => g.id === id)?.slug
+  const slug = (id: string) => groups.find((g) => g.id === id)?.slug
 
   return (
     <>
       <InviteForm groups={groups} onDone={load} />
       <input className="input" placeholder="Cerca utente…" value={q} onChange={(e) => setQ(e.target.value)} />
-      {filtered.map((r) => {
-        const roles = r.user_roles.map((x) => x.role)
-        const gids = r.group_members.map((x) => x.group_id)
-        return (
-          <article key={r.id} className="card space-y-2">
-            <button className="w-full text-left" onClick={() => setOpen(open === r.id ? null : r.id)}>
-              <div className="font-semibold">{r.nome} {r.cognome}</div>
-              <div className="text-xs text-slate-500">{r.email}</div>
-              <div className="mt-1 flex flex-wrap gap-1">
-                {roles.map((x) => <span key={x} className="chip">{x}</span>)}
-                {gids.map((g) => <span key={g} className="chip bg-amber-100">corso:{gName(g)}</span>)}
+      {filtered.map((r) => (
+        <article key={r.id} className="card space-y-2">
+          <button className="w-full text-left" onClick={() => setOpen(open === r.id ? null : r.id)}>
+            <div className="font-semibold">{r.nome} {r.cognome}</div>
+            <div className="text-xs text-slate-500">{r.email}</div>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {r.roles.map((x) => <span key={x} className="chip">{x}</span>)}
+              {r.groupIds.map((g) => <span key={g} className="chip bg-amber-100">corso:{slug(g)}</span>)}
+            </div>
+          </button>
+          {open === r.id && (
+            <div className="space-y-3 border-t pt-3">
+              <div className="flex flex-wrap gap-2">
+                {ROLES.map((role) => {
+                  const on = r.roles.includes(role)
+                  return <button key={role} className={on ? 'btn-primary min-h-10' : 'btn-secondary min-h-10'} onClick={async () => { report(await api.setRole(r.id, role, !on)); load() }}>{role}</button>
+                })}
               </div>
-            </button>
-            {open === r.id && (
-              <div className="space-y-3 border-t pt-3">
-                <div className="flex flex-wrap gap-2">
-                  {ROLES.map((role) => {
-                    const on = roles.includes(role)
-                    return <button key={role} className={on ? 'btn-primary min-h-10' : 'btn-secondary min-h-10'} onClick={() => toggleRole(r.id, role, on)}>{role}</button>
-                  })}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {groups.map((g) => {
-                    const on = gids.includes(g.id)
-                    return <button key={g.id} className={on ? 'btn-primary min-h-10' : 'btn-secondary min-h-10'} onClick={() => toggleGroup(r.id, g.id, on)}>corso:{g.slug}</button>
-                  })}
-                </div>
-                <button className="btn-danger w-full" onClick={() => remove(r)}>Cancella utente e dati</button>
+              <div className="flex flex-wrap gap-2">
+                {groups.map((g) => {
+                  const on = r.groupIds.includes(g.id)
+                  return <button key={g.id} className={on ? 'btn-primary min-h-10' : 'btn-secondary min-h-10'} onClick={async () => { report(await api.setGroupMember(r.id, g.id, !on)); load() }}>corso:{g.slug}</button>
+                })}
               </div>
-            )}
-          </article>
-        )
-      })}
+              <button className="btn-danger w-full" onClick={() => remove(r)}>Cancella utente e dati</button>
+            </div>
+          )}
+        </article>
+      ))}
     </>
   )
 }
@@ -98,10 +74,8 @@ function InviteForm({ groups, onDone }: { groups: Group[]; onDone: () => void })
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    const { error } = await supabase.functions.invoke('invite-user', {
-      body: { email, nome, cognome, roles, group_ids: groupIds, redirect_to: window.location.href.split('#')[0] },
-    })
-    setMsg(error ? 'Invito non riuscito.' : `Invito inviato a ${email}.`)
+    const error = await api.inviteUser({ email, nome, cognome, roles, groupIds, redirectTo: window.location.href.split('#')[0] })
+    setMsg(error ?? `Invito inviato a ${email}.`)
     if (!error) { setEmail(''); setNome(''); setCognome(''); onDone() }
   }
   const tog = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
