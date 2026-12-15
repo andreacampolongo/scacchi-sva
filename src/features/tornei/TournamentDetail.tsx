@@ -50,7 +50,7 @@ export function TournamentDetail() {
         {admin && (
           <div className="flex flex-wrap gap-2 pt-1">
             <Link to="modifica" className="btn-secondary min-h-10">Modifica</Link>
-            <Link to="importa" className="btn-secondary min-h-10">⬆ Importa CSV</Link>
+            <Link to="importa" className="btn-secondary min-h-10">Importa abbinamenti</Link>
             <button className="btn-secondary min-h-10" onClick={() => downloadText(`${fileSafe(t.nome)}.pgn`, exportPgn(bundle, bundle.games))}>⬇ PGN</button>
           </div>
         )}

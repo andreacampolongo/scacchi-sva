@@ -1,4 +1,6 @@
 import type { Role } from '../lib/permissions'
+import { fromIso, isoDay } from '../lib/dates'
+import { DEFAULT_OPEN_DAYS, nextOpenDays } from '../lib/openDays'
 import type { Attendance, Game, Group, GroupPost, Player, Profile, Round, Section, Slot, Tournament } from './types'
 
 export interface DemoUser extends Profile { roles: Role[] }
@@ -15,6 +17,7 @@ export interface DemoDb {
   players: Player[]
   rounds: Round[]
   games: Game[]
+  giorni_apertura?: number[]
 }
 
 const u = (id: string, nome: string, cognome: string, roles: Role[]): DemoUser => ({
@@ -34,6 +37,7 @@ const OPERA = `[Event "Torneo Demo di Natale"]
 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`
 
 export function demoSeed(today: string): DemoDb {
+  const open = isoDay(nextOpenDays(fromIso(today), DEFAULT_OPEN_DAYS, 1)[0]) // next club evening
   const T = 't-natale'
   const S = 's-open'
   const P = (n: number) => `p${n}`
@@ -60,15 +64,15 @@ export function demoSeed(today: string): DemoDb {
     ],
     members: [{ user_id: 'u-andrea', group_id: 'gr-daniele' }, { user_id: 'u-giulia', group_id: 'gr-mario' }],
     instructors: [{ user_id: 'u-daniele', group_id: 'gr-daniele' }, { user_id: 'u-mario', group_id: 'gr-mario' }],
-    posts: [{ id: 'post1', group_id: 'gr-daniele', author_id: 'u-daniele', testo: 'Giovedì ripassiamo i finali di torre: portate la scacchiera!', created_at: '2026-12-10T18:00:00Z' }],
+    posts: [{ id: 'post1', group_id: 'gr-daniele', author_id: 'u-daniele', testo: 'Venerdì ripassiamo i finali di torre: portate la scacchiera!', created_at: '2026-12-10T18:00:00Z' }],
     slots: [
       { id: 'sl-pom', nome: 'Pomeriggio', ora_inizio: '15:00', ora_fine: '19:00', ordine: 0, attivo: true },
       { id: 'sl-sera', nome: 'Sera', ora_inizio: '21:00', ora_fine: '24:00', ordine: 1, attivo: true },
     ],
     attendances: [
-      { id: 'a1', user_id: 'u-andrea', giorno: today, slot_id: 'sl-sera', nota: null },
-      { id: 'a2', user_id: 'u-giulia', giorno: today, slot_id: 'sl-pom', nota: 'arrivo alle 16' },
-      { id: 'a3', user_id: 'u-mario', giorno: today, slot_id: 'sl-pom', nota: null },
+      { id: 'a1', user_id: 'u-andrea', giorno: open, slot_id: 'sl-sera', nota: null },
+      { id: 'a2', user_id: 'u-giulia', giorno: open, slot_id: 'sl-pom', nota: 'arrivo alle 16' },
+      { id: 'a3', user_id: 'u-mario', giorno: open, slot_id: 'sl-pom', nota: null },
     ],
     tournaments: [
       { id: T, nome: 'Torneo Demo di Natale', luogo: 'Sede S.V.A.', data_inizio: '2026-12-19', data_fine: '2026-12-21', cadenza: "60'+30''", num_turni: 5, stato: 'in_corso', pubblico: true, iscrizione_aperta: false },
@@ -85,6 +89,7 @@ export function demoSeed(today: string): DemoDb {
       { id: 'r2', section_id: S, numero: 2, inizio: '2026-12-20T10:00:00Z', stato: 'concluso' },
       { id: 'r3', section_id: S, numero: 3, inizio: '2026-12-20T15:00:00Z', stato: 'pubblicato' },
     ],
+    giorni_apertura: DEFAULT_OPEN_DAYS,
     games: [
       g('r1', 1, 1, 5, '1-0'), g('r1', 2, 6, 2, '0-1'), g('r1', 3, 3, 7, '1/2-1/2'), g('r1', 4, 8, 4, '0-1'),
       g('r2', 1, 2, 1, '1/2-1/2'), g('r2', 2, 4, 3, '1-0', OPERA), g('r2', 3, 7, 6, '0-1'), g('r2', 4, 5, 8, '1-0'),

@@ -68,3 +68,6 @@ export interface TournamentBundle {
 }
 
 export type NewTournament = Omit<Tournament, 'id'>
+
+/** Photo of a scoresheet (admin-only). `url` is a short-lived link for viewing. */
+export interface Scoresheet { id: string; game_id: string; lato: 'bianco' | 'nero'; url: string; created_at: string }
