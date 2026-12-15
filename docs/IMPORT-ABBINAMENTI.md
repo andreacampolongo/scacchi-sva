@@ -1,8 +1,18 @@
 # Importare gli abbinamenti
 
-Torneo → **⬆ Importa CSV** (solo admin). Si può caricare un file o incollarne il contenuto; prima di salvare l'app mostra un'**anteprima** con cosa verrà creato o aggiornato.
+Torneo → **Importa abbinamenti** (solo admin). Si può caricare un file o incollarne il contenuto; prima di salvare l'app mostra un'**anteprima** con cosa verrà creato o aggiornato.
 
-## Formato CSV
+## File di Vega (consigliato)
+L'arbitro, dopo aver pubblicato gli abbinamenti, esporta da Vega il **TRF** (FIDE Tournament Report File) e lo passa a un admin, che lo carica nell'app.
+
+Dal file l'app ricava, turno per turno, chi gioca contro chi, con che colore e con che risultato (vuoto se la partita non è ancora finita), più Elo, ID FIDE e numero di partenza dei giocatori.
+
+- **Account:** i giocatori con lo stesso nome di un socio vengono collegati al suo account, così vede "La tua partita: turno 3, scacchiera 1, col nero contro …". L'anteprima mostra chi viene collegato. Gli omonimi non vengono collegati.
+- **Scacchiere:** il TRF non contiene il numero di scacchiera. L'app lo calcola con la regola usuale: prima la coppia col punteggio più alto, poi quella con la somma dei punti più alta, poi quella col numero di partenza migliore. Nei casi particolari può differire dal tabellone dell'arbitro: confrontalo.
+- **Ricarica a ogni turno:** si può caricare il file aggiornato dopo ogni turno; le partite già presenti vengono aggiornate.
+- Il file può essere in UTF-8 o nella codifica di Windows: le lettere accentate vengono lette in entrambi i casi.
+
+## Formato CSV (alternativa)
 Una riga per partita. Separatore `;` (quello di Excel in italiano), `,` o tabulazione.
 
 | Colonna | Obbligatoria | Esempio | Note |
@@ -22,5 +32,5 @@ Il modello si scarica dalla pagina di import.
 - **PGN:** resta salvato se i giocatori della scacchiera non cambiano; se cambiano, l'anteprima avvisa che verrà rimosso.
 - **Errori** (turno o scacchiera non numerici, risultato sconosciuto, scacchiera ripetuta, giocatore due volte nello stesso turno): l'anteprima indica la riga e l'import non parte finché non sono corretti.
 
-## In futuro
-Import diretto del file **TRF** esportato da Vega (in attesa di un file di esempio dagli arbitri).
+## Da verificare
+L'import TRF è costruito sul formato ufficiale FIDE e provato con file d'esempio. Va confermato con un file vero esportato da Vega dagli arbitri del circolo.

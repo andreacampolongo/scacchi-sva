@@ -124,21 +124,51 @@ export const nameKey = (s: string) =>
 export type GameAction = 'nuova' | 'aggiorna' | 'invariata'
 export interface PlannedGame extends CsvRow { action: GameAction; existing?: Game; dropsPgn: boolean }
 export interface PlannedRound { numero: number; exists: boolean; games: PlannedGame[] }
+export interface NewPlayer { nome: string; elo: number | null; idFide: string | null; numero: number | null; userId: string | null }
+/** An existing player that gets linked to a club account with the same name. */
+export interface PlayerLink { playerId: string; nome: string; userId: string }
+export interface ImportOptions {
+  /** Extra data per player (by nameKey), e.g. from a TRF file. */
+  info?: Map<string, { idFide: string | null; numero: number }>
+  /** Club accounts to link players to, by name. */
+  users?: { id: string; nome: string; cognome: string }[]
+}
 export interface ImportPlan {
   sectionId: string
-  newPlayers: { nome: string; elo: number | null }[]
+  newPlayers: NewPlayer[]
+  links: PlayerLink[]
   rounds: PlannedRound[]
   errors: CsvError[]
 }
 
-export function planImport(b: TournamentBundle, sectionId: string, rows: CsvRow[]): ImportPlan {
+export function planImport(b: TournamentBundle, sectionId: string, input: CsvRow[], opts: ImportOptions = {}): ImportPlan {
   const errors: CsvError[] = []
   const players = b.players.filter((p) => p.section_id === sectionId)
   const known = new Map(players.map((p) => [nameKey(p.nome), p]))
-  const newPlayers = new Map<string, { nome: string; elo: number | null }>()
+
+  // same FIDE id, different spelling: use the name already in the tournament
+  const byFide = new Map(players.filter((p) => p.id_fide).map((p) => [p.id_fide!, p.nome]))
+  const alias = (n: string) => { const f = opts.info?.get(nameKey(n))?.idFide; return (f && byFide.get(f)) || n }
+  const rows = input.map((r) => ({ ...r, bianco: alias(r.bianco), nero: r.nero && alias(r.nero) }))
+
+  // club accounts by name, skipping homonyms and accounts already linked in this tournament
+  const taken = new Set(b.players.map((p) => p.user_id).filter(Boolean))
+  const userByName = new Map<string, string | null>()
+  for (const u of opts.users ?? []) {
+    if (taken.has(u.id)) continue
+    const k = nameKey(`${u.cognome} ${u.nome}`)
+    userByName.set(k, userByName.has(k) ? null : u.id)
+  }
+  const links: PlayerLink[] = players
+    .filter((p) => !p.user_id && userByName.get(nameKey(p.nome)))
+    .map((p) => ({ playerId: p.id, nome: p.nome, userId: userByName.get(nameKey(p.nome))! }))
+
+  const newPlayers = new Map<string, NewPlayer>()
   const note = (nome: string, elo: number | null) => {
     const k = nameKey(nome)
-    if (!known.has(k) && !newPlayers.has(k)) newPlayers.set(k, { nome, elo })
+    if (known.has(k) || newPlayers.has(k)) return
+    const info = opts.info?.get(k)
+    newPlayers.set(k, { nome, elo, idFide: info?.idFide ?? null, numero: info?.numero ?? null, userId: userByName.get(k) ?? null })
   }
 
   const byRound = new Map<number, CsvRow[]>()
@@ -171,14 +201,22 @@ export function planImport(b: TournamentBundle, sectionId: string, rows: CsvRow[
     }
     rounds.push({ numero, exists: !!round, games })
   }
-  return { sectionId, newPlayers: [...newPlayers.values()], rounds, errors }
+  return { sectionId, newPlayers: [...newPlayers.values()], links, rounds, errors }
 }
 
 /** Applies a plan: creates players and rounds, then creates/updates games. Returns the first error, if any. */
 export async function applyImport(api: DataApi, b: TournamentBundle, plan: ImportPlan, publish: boolean): Promise<string | null> {
-  let next = Math.max(0, ...b.players.map((p) => p.numero_partenza ?? 0)) + 1
+  const used = new Set(b.players.map((p) => p.numero_partenza))
+  let next = Math.max(0, ...b.players.map((p) => p.numero_partenza ?? 0), ...plan.newPlayers.map((p) => p.numero ?? 0)) + 1
   for (const p of plan.newPlayers) {
-    const e = await api.savePlayer({ tournament_id: b.tournament.id, section_id: plan.sectionId, user_id: null, nome: p.nome, elo: p.elo, id_fide: null, numero_partenza: next++ })
+    const numero = p.numero && !used.has(p.numero) ? p.numero : next++
+    used.add(numero)
+    const e = await api.savePlayer({ tournament_id: b.tournament.id, section_id: plan.sectionId, user_id: p.userId, nome: p.nome, elo: p.elo, id_fide: p.idFide, numero_partenza: numero })
+    if (e) return e
+  }
+  for (const l of plan.links) {
+    const p = b.players.find((x) => x.id === l.playerId)!
+    const e = await api.savePlayer({ ...p, user_id: l.userId })
     if (e) return e
   }
   for (const r of plan.rounds) {

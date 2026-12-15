@@ -14,7 +14,7 @@ Finché Supabase non è configurato l'app parte in **modalità demo**: si scegli
 - [Primo setup (Supabase, GitHub, chiavi)](docs/SETUP.md)
 - [Come lavoriamo: branch `test` e `main`](docs/CONTRIBUIRE.md)
 - [Gestire utenti e tag](docs/GESTIONE-UTENTI.md)
-- [Importare gli abbinamenti (CSV)](docs/IMPORT-ABBINAMENTI.md)
+- [Importare gli abbinamenti (Vega / CSV)](docs/IMPORT-ABBINAMENTI.md)
 - [Backup e cancellazione dati](docs/BACKUP.md)
 - [Fasi del progetto](docs/ROADMAP.md)
 

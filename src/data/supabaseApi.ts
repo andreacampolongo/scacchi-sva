@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 import type { Role } from '../lib/permissions'
 import type { DataApi } from './api'
 import type { Attendance, Group, Me, Profile, UserRow } from './types'
+import { DEFAULT_OPEN_DAYS } from '../lib/openDays'
 
 const err = (e: { message: string } | null) => (e ? 'Operazione non riuscita: ' + e.message : null)
 const uid = async () => (await supabase.auth.getSession()).data.session?.user.id ?? null
@@ -59,6 +60,38 @@ export const supabaseApi: DataApi = {
   },
   async markPresent(giorno, slot_id, nota) {
     return err((await supabase.from('attendances').insert({ user_id: await uid(), giorno, slot_id, nota: nota || null })).error)
+  },
+  async getOpenDays() {
+    const { data } = await supabase.from('settings').select('giorni_apertura').eq('id', 1).maybeSingle()
+    return (data?.giorni_apertura as number[] | undefined) ?? DEFAULT_OPEN_DAYS
+  },
+  async setOpenDays(days) {
+    return err((await supabase.from('settings').update({ giorni_apertura: days }).eq('id', 1)).error)
+  },
+  async listScoresheets(gameId) {
+    const { data } = await supabase.from('scoresheets').select('id,game_id,lato,storage_path,created_at').eq('game_id', gameId)
+    const rows = (data ?? []) as { id: string; game_id: string; lato: 'bianco' | 'nero'; storage_path: string; created_at: string }[]
+    return Promise.all(rows.map(async (r) => {
+      const { data: s } = await supabase.storage.from('formulari').createSignedUrl(r.storage_path, 3600)
+      return { id: r.id, game_id: r.game_id, lato: r.lato, created_at: r.created_at, url: s?.signedUrl ?? '' }
+    }))
+  },
+  async uploadScoresheet(gameId, lato, photo) {
+    const path = `${gameId}/${lato}-${Date.now()}.jpg`
+    const up = await supabase.storage.from('formulari').upload(path, photo, { contentType: 'image/jpeg' })
+    if (up.error) return err(up.error)
+    const { data: old } = await supabase.from('scoresheets').select('storage_path').eq('game_id', gameId).eq('lato', lato).maybeSingle()
+    const e = (await supabase.from('scoresheets')
+      .upsert({ game_id: gameId, lato, storage_path: path, uploaded_by: await uid(), stato: 'caricato' }, { onConflict: 'game_id,lato' })).error
+    if (e) { await supabase.storage.from('formulari').remove([path]); return err(e) }
+    if (old?.storage_path) await supabase.storage.from('formulari').remove([old.storage_path])
+    return null
+  },
+  async deleteScoresheet(id) {
+    const { data } = await supabase.from('scoresheets').select('storage_path').eq('id', id).maybeSingle()
+    const e = (await supabase.from('scoresheets').delete().eq('id', id)).error
+    if (!e && data?.storage_path) await supabase.storage.from('formulari').remove([data.storage_path])
+    return err(e)
   },
   async cancelPresence(id) { return err((await supabase.from('attendances').delete().eq('id', id)).error) },
   async attendancesForDay(giorno) {

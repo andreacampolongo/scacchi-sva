@@ -58,7 +58,7 @@ beforeAll(async () => {
     insert into public.course_groups (id, slug, nome) values ('${G.daniele}','daniele-pirozzini','Corso Daniele'),('${G.mario}','mario-rossi','Corso Mario');
     insert into public.group_members values ('${U.andrea}','${G.daniele}'),('${U.giulia}','${G.mario}');
     insert into public.group_instructors values ('${U.daniele}','${G.daniele}');
-    insert into public.attendances (user_id, giorno) values ('${U.andrea}','2026-12-20'),('${U.giulia}','2026-12-20');
+    insert into public.attendances (user_id, giorno) values ('${U.andrea}','2026-12-19'),('${U.giulia}','2026-12-19');
     insert into public.tournaments (id, nome, data_inizio, stato, pubblico) values
       ('${T.pubblico}','Pubblico','2026-12-20','in_corso',true),
       ('${T.privato}','Privato','2026-12-20','in_corso',false),
@@ -88,8 +88,15 @@ describe('caso Andrea Campolongo (associato + torneo + corso:daniele-pirozzini)'
     expect(r).toHaveLength(1)
   })
   it('può segnare la propria presenza ma non quella di altri', async () => {
-    await as(U.andrea, `insert into public.attendances (user_id, giorno) values ('${U.andrea}','2026-12-21')`)
-    await expect(as(U.andrea, `insert into public.attendances (user_id, giorno) values ('${U.giulia}','2026-12-21')`)).rejects.toThrow()
+    await as(U.andrea, `insert into public.attendances (user_id, giorno) values ('${U.andrea}','2026-12-18')`)
+    await expect(as(U.andrea, `insert into public.attendances (user_id, giorno) values ('${U.giulia}','2026-12-18')`)).rejects.toThrow()
+  })
+  it('non può segnare la presenza in un giorno di chiusura (martedì)', async () => {
+    await expect(as(U.andrea, `insert into public.attendances (user_id, giorno) values ('${U.andrea}','2026-12-15')`)).rejects.toThrow(/chiuso/)
+  })
+  it('non può cambiare i giorni di apertura', async () => {
+    const r = await as(U.andrea, `update public.settings set giorni_apertura = '{1,2}' returning id`)
+    expect(r).toHaveLength(0)
   })
   it('non può darsi il ruolo admin', async () => {
     await expect(as(U.andrea, `insert into public.user_roles values ('${U.andrea}','admin')`)).rejects.toThrow()
@@ -106,11 +113,21 @@ describe('altri ruoli', () => {
     expect(r.map((x) => x.nome)).toEqual(['Privato', 'Pubblico'])
   })
   it("l'istruttore vede le presenze dei suoi allievi e non degli altri", async () => {
-    const r = await as<{ user_id: string }>(U.daniele, `select user_id from public.attendances where giorno = '2026-12-20'`)
+    const r = await as<{ user_id: string }>(U.daniele, `select user_id from public.attendances where giorno = '2026-12-19'`)
     expect(r.map((x) => x.user_id)).toEqual([U.andrea])
   })
   it("l'admin vede tutto e carica formulari", async () => {
     expect(await as(U.admin, 'select * from public.tournaments')).toHaveLength(3)
     await as(U.admin, `insert into storage.objects (bucket_id, name) values ('formulari','x.jpg')`)
+  })
+  it("l'admin carica i due formulari di una partita ; Andrea non li vede", async () => {
+    const [g] = await as<{ id: string }>(U.admin, `
+      with s as (insert into public.tournament_sections (tournament_id, nome) values ('${T.pubblico}','Open') returning id),
+           r as (insert into public.rounds (section_id, numero, stato) select id, 1, 'pubblicato' from s returning id)
+      insert into public.games (round_id, scacchiera) select id, 1 from r returning id`)
+    await as(U.admin, `insert into public.scoresheets (game_id, storage_path, lato) values ('${g.id}','a.jpg','bianco'),('${g.id}','b.jpg','nero')`)
+    await expect(as(U.admin, `insert into public.scoresheets (game_id, storage_path, lato) values ('${g.id}','c.jpg','nero')`)).rejects.toThrow()
+    expect(await as(U.andrea, 'select * from public.games')).toHaveLength(1)
+    expect(await as(U.andrea, 'select * from public.scoresheets')).toHaveLength(0)
   })
 })

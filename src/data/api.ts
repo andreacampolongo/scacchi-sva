@@ -1,7 +1,7 @@
 import type { Role } from '../lib/permissions'
 import type {
   Attendance, AttendanceWithName, Game, Group, GroupPost, Me, NewTournament, Player, RoundStatus,
-  Section, Slot, Tournament, TournamentBundle, UserRow,
+  Scoresheet, Section, Slot, Tournament, TournamentBundle, UserRow,
 } from './types'
 
 /**
@@ -30,6 +30,9 @@ export interface DataApi {
   markPresent(giorno: string, slotId: string | null, nota?: string): Promise<string | null>
   cancelPresence(id: string): Promise<string | null>
   attendancesForDay(giorno: string): Promise<AttendanceWithName[]>
+  /** Opening days as ISO weekdays (1 = Monday ... 7 = Sunday). */
+  getOpenDays(): Promise<number[]>
+  setOpenDays(days: number[]): Promise<string | null>
 
   // didattica
   myGroups(): Promise<Group[]>
@@ -62,6 +65,10 @@ export interface DataApi {
   deleteRound(id: string): Promise<string | null>
   saveGame(g: Omit<Game, 'id'> & { id?: string }): Promise<string | null>
   deleteGame(id: string): Promise<string | null>
+  /** Scoresheet photos of a game: admin-only, never shown to players. */
+  listScoresheets(gameId: string): Promise<Scoresheet[]>
+  uploadScoresheet(gameId: string, lato: Scoresheet['lato'], photo: Blob): Promise<string | null>
+  deleteScoresheet(id: string): Promise<string | null>
   /** Live updates for a tournament's games (results, PGNs). Returns an unsubscribe function. */
   watchTournament(id: string, cb: () => void): () => void
 }

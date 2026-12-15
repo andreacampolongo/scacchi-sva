@@ -6,6 +6,7 @@ import { parseMoves } from '../../lib/chess/pgn'
 import { downloadText, fileSafe } from '../../lib/download'
 import { BoardViewer } from './BoardViewer'
 import { PgnEditor } from './PgnEditor'
+import { ScoresheetPanel } from './ScoresheetPanel'
 import { gamePgn, playerById, resultLabel, roundOf } from './model'
 import { useTournament } from './useTournament'
 
@@ -45,14 +46,10 @@ export function GamePage() {
         <p className="card text-stone-500">La partita non è ancora stata trascritta.</p>
       )}
 
+      {admin && <ScoresheetPanel gameId={game.id} />}
       {admin && (editing || !game.pgn
         ? <PgnEditor bundle={bundle} game={game} onSaved={() => { setEditing(false); reload() }} />
         : <button className="btn-secondary w-full" onClick={() => setEditing(true)}>✏️ Modifica PGN</button>)}
-      {admin && (
-        <p className="rounded-lg bg-stone-100 p-3 text-xs text-stone-600">
-          📷 Caricamento della foto del formulario con trascrizione automatica: in arrivo con la Fase 2 (richiede il backend).
-        </p>
-      )}
     </>
   )
 }
