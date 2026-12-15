@@ -32,7 +32,7 @@ export function GamePage() {
         <div className="text-sm text-slate-500">Turno {round.numero} · Scacchiera {game.scacchiera}</div>
         <div className="text-lg">♔ <b>{w?.nome ?? '—'}</b> {w?.elo ? <span className="text-sm text-slate-500">{w.elo}</span> : null}</div>
         <div className="text-lg">♚ <b>{b?.nome ?? 'BYE'}</b> {b?.elo ? <span className="text-sm text-slate-500">{b.elo}</span> : null}</div>
-        <div className="pt-1 text-xl font-bold">{game.risultato === '*' ? 'In corso' : resultLabel(game.risultato)}</div>
+        <div className="pt-1 text-xl font-bold">{game.risultato === '*' ? 'In corso' : resultLabel(game.risultato, !game.nero_id)}</div>
       </header>
 
       {parsed ? (

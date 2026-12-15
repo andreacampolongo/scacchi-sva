@@ -12,7 +12,10 @@ export const RESULTS: { value: Result; label: string }[] = [
   { value: '-/+', label: '0-1 forfait' },
   { value: '-/-', label: '0-0 forfait' },
 ]
-export const resultLabel = (r: Result) => RESULTS.find((x) => x.value === r)?.label ?? r
+export const resultLabel = (r: Result, bye = false) => {
+  if (bye) return r === '+/-' ? 'BYE · 1' : r === '1/2-1/2' ? 'BYE · ½' : r === '-/-' ? 'BYE · 0' : 'BYE'
+  return RESULTS.find((x) => x.value === r)?.label ?? r
+}
 
 export const STATO_TORNEO: Record<string, string> = { bozza: 'Bozza', pubblicato: 'In programma', in_corso: 'In corso', concluso: 'Concluso' }
 export const STATO_TURNO: Record<string, string> = { bozza: 'Bozza (non visibile)', pubblicato: 'Pubblicato', concluso: 'Concluso' }

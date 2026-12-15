@@ -3,6 +3,7 @@ import { TournamentList } from './TournamentList'
 import { TournamentDetail } from './TournamentDetail'
 import { GamePage } from './GamePage'
 import { TournamentForm } from './TournamentForm'
+import { ImportPage } from './ImportPage'
 
 export function TorneiPage() {
   return (
@@ -11,6 +12,7 @@ export function TorneiPage() {
       <Route path="nuovo" element={<TournamentForm />} />
       <Route path=":id" element={<TournamentDetail />} />
       <Route path=":id/modifica" element={<TournamentForm />} />
+      <Route path=":id/importa" element={<ImportPage />} />
       <Route path=":id/partita/:gameId" element={<GamePage />} />
     </Routes>
   )
