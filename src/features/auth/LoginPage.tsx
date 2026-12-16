@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { api } from '../../data'
@@ -36,6 +37,7 @@ function DemoLogin() {
           <div className="text-xs text-stone-500">{a.descr}</div>
         </button>
       ))}
+      <Link to="/ruoli" className="btn-secondary w-full">Vedi tutti i ruoli affiancati</Link>
       <button
         className="w-full text-sm text-stone-500 underline"
         onClick={() => { if (confirm('Ripristinare i dati demo iniziali?')) api.demoReset!() }}

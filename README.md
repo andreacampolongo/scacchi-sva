@@ -8,6 +8,8 @@ App per telefono (PWA) del circolo: **Presenze**, **Didattica**, **Tornei** e ar
 | Test | `test` | `https://andreacampolongo.github.io/scacchi-sva/test/` | progetto Supabase *sva-test* (con dati demo) |
 
 ## Modalità demo
+
+Per vedere l'app con gli occhi di tutti i ruoli insieme, apri **Vedi tutti i ruoli affiancati** dalla schermata di accesso (indirizzo `#/ruoli`).
 Finché Supabase non è configurato l'app parte in **modalità demo**: si sceglie con quale utente entrare (admin, Daniele, Andrea, …) e i dati di esempio restano solo nel browser di chi la usa. Utile per mostrarla al direttivo e per sviluppare. "Ripristina dati demo" nella schermata iniziale riporta tutto allo stato iniziale.
 
 ## Documentazione

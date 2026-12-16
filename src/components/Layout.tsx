@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { visibleSections, type Section } from '../lib/permissions'
 import { ConsentPage } from '../features/privacy/ConsentPage'
 import { Logo } from './Logo'
+import { PINNED_USER } from '../data/demoApi'
 import { IconBook, IconCalendar, IconGear, IconHome, IconTrophy } from './Icons'
 import type { ReactNode } from 'react'
 
@@ -37,9 +38,9 @@ export function Layout() {
             <div className="text-[11px] uppercase tracking-[0.18em] text-accent">A.S.D. Scacchi</div>
             <div className="truncate font-display text-lg font-bold">Valle dell'Aniene</div>
           </div>
-          <button className="min-h-11 shrink-0 text-xs text-white/80 underline-offset-2 hover:underline" onClick={signOut}>
+          {!PINNED_USER && <button className="min-h-11 shrink-0 text-xs text-white/80 underline-offset-2 hover:underline" onClick={signOut}>
             {api.mode === 'demo' ? 'Cambia utente' : 'Esci'}
-          </button>
+          </button>}
         </div>
         <div className="h-1 bg-accent" />
       </header>
