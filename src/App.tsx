@@ -9,10 +9,12 @@ import { DidatticaPage } from './features/didattica/DidatticaPage'
 import { TorneiPage } from './features/tornei/TorneiPage'
 import { AdminPage } from './features/admin/AdminPage'
 import { PrivacyPage } from './features/privacy/PrivacyPage'
+import { RolesPage } from './features/demo/RolesPage'
 
 const router = createHashRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/privacy', element: <PrivacyPage /> },
+  { path: '/ruoli', element: <RolesPage /> },
   {
     element: <Layout />,
     children: [

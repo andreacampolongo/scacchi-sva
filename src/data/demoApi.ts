@@ -35,7 +35,14 @@ function commit() {
 const newId = () => crypto.randomUUID()
 const delay = <T>(v: T) => Promise.resolve(v)
 
-function meId() { return localStorage.getItem(USER_KEY) }
+/** A frame opened with ?demo_user=<id> always acts as that user (used by the role comparison page). */
+export const PINNED_USER = new URLSearchParams(location.search).get('demo_user')
+function meId() { return PINNED_USER ?? localStorage.getItem(USER_KEY) }
+
+// Other tabs/frames changed the demo data: drop the cache and refresh this one.
+window.addEventListener('storage', (e) => {
+  if (e.key === DB_KEY || e.key === SHEETS_KEY || e.key === null) { cache = null; window.dispatchEvent(new Event(EVENT)) }
+})
 function access(userId: string | null): Access {
   const d = db()
   const user = d.users.find((x) => x.id === userId)
