@@ -2,7 +2,7 @@
 
 | Tag | Cosa vede |
 |---|---|
-| `admin` | tutto + area Admin, caricamento formulari |
+| `admin` | tutto + area Admin, abbinamenti, risultati e PGN |
 | `associato` | Presenze, Didattica, Tornei |
 | `torneo` | solo Tornei (i suoi + quelli pubblici) |
 | `istruttore` + gruppo assegnato in *Admin → Corsi* | presenze e materiali dei propri allievi |

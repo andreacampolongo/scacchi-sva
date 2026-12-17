@@ -4,12 +4,6 @@ import { buildPgn, parseMoves, type Notation } from '../../lib/chess/pgn'
 import { BoardViewer } from './BoardViewer'
 import { headersFor, pgnResult, playerName, RESULTS } from './model'
 
-/** Instructions an admin can paste in their own Claude chat together with the scoresheet photo (free fallback). */
-const CLAUDE_PROMPT = `Trascrivi le mosse di questo formulario di scacchi scritto a mano.
-- Rispondi SOLO con le mosse in notazione algebrica inglese (K, Q, R, B, N), numerate, es: 1. e4 e5 2. Nf3 Nc6
-- Se il formulario è in notazione italiana (R, D, T, A, C) convertila.
-- Dove una mossa è illeggibile o dubbia scrivi comunque la più probabile e segnala il numero di mossa alla fine, in una riga che inizia con "Dubbi:".`
-
 export function PgnEditor({ bundle, game, onSaved }: { bundle: TournamentBundle; game: Game; onSaved: () => void }) {
   const [text, setText] = useState(game.pgn ?? '')
   const [notation, setNotation] = useState<Notation>('auto')
@@ -46,9 +40,6 @@ export function PgnEditor({ bundle, game, onSaved }: { bundle: TournamentBundle;
           <option value="it">Italiana (R D T A C)</option>
           <option value="en">Inglese (K Q R B N)</option>
         </select>
-        <button type="button" className="btn-secondary min-h-10" onClick={() => navigator.clipboard.writeText(CLAUDE_PROMPT).then(() => setMsg('Istruzioni copiate: incollale in Claude insieme alla foto del formulario.'))}>
-          📋 Istruzioni per Claude
-        </button>
       </div>
 
       {text.trim() && (
