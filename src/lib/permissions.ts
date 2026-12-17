@@ -34,7 +34,6 @@ export function visibleGroups(a: Access, allGroupSlugs: string[]): string[] {
 }
 
 /** Uploading scoresheets / editing PGNs is reserved to admins (club decision, Dec 2026). */
-export const canUploadScoresheet = (a: Access) => isAdmin(a)
 
 /** Tags as shown in the admin UI, e.g. ["associato", "torneo", "corso:daniele-pirozzini"]. */
 export function tagsOf(a: Access): string[] {

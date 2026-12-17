@@ -5,16 +5,7 @@ import { isAdmin, hasRole, type Access } from '../lib/permissions'
 import type { DataApi } from './api'
 import { demoSeed, type DemoDb } from './demoSeed'
 import { DEFAULT_OPEN_DAYS, isOpenDay } from '../lib/openDays'
-import type { Group, Me, Scoresheet } from './types'
-import { blobToDataUrl } from '../lib/image'
-
-// Demo scoresheet photos live in their own key (they are large) as data URLs.
-const SHEETS_KEY = 'sva-demo-sheets-v1'
-const sheets = (): Scoresheet[] => JSON.parse(localStorage.getItem(SHEETS_KEY) ?? '[]')
-function saveSheets(list: Scoresheet[]): string | null {
-  try { localStorage.setItem(SHEETS_KEY, JSON.stringify(list)); return null }
-  catch { return 'Spazio della demo esaurito: elimina qualche foto (in modalità demo le foto restano nel browser).' }
-}
+import type { Group, Me } from './types'
 
 const DB_KEY = 'sva-demo-db-v1'
 const USER_KEY = 'sva-demo-user'
@@ -41,7 +32,7 @@ function meId() { return PINNED_USER ?? localStorage.getItem(USER_KEY) }
 
 // Other tabs/frames changed the demo data: drop the cache and refresh this one.
 window.addEventListener('storage', (e) => {
-  if (e.key === DB_KEY || e.key === SHEETS_KEY || e.key === null) { cache = null; window.dispatchEvent(new Event(EVENT)) }
+  if (e.key === DB_KEY || e.key === null) { cache = null; window.dispatchEvent(new Event(EVENT)) }
 })
 function access(userId: string | null): Access {
   const d = db()
@@ -117,7 +108,7 @@ export const demoApi: DataApi = {
     }))
   },
   async demoSignIn(id) { localStorage.setItem(USER_KEY, id); window.dispatchEvent(new Event(EVENT)) },
-  demoReset() { localStorage.removeItem(DB_KEY); localStorage.removeItem(SHEETS_KEY); cache = null; window.dispatchEvent(new Event(EVENT)) },
+  demoReset() { localStorage.removeItem(DB_KEY); cache = null; window.dispatchEvent(new Event(EVENT)) },
 
   // presenze
   listSlots: async (all) => db().slots.filter((s) => all || s.attivo).sort((a, b) => a.ordine - b.ordine),
@@ -139,17 +130,6 @@ export const demoApi: DataApi = {
     db().giorni_apertura = [...days].sort()
     commit()
     return null
-  },
-  listScoresheets: async (gameId) => (admin() ? sheets().filter((s) => s.game_id === gameId) : []),
-  async uploadScoresheet(gameId, lato, photo) {
-    if (!admin()) return NOT_ALLOWED
-    const url = await blobToDataUrl(photo)
-    const list = sheets().filter((s) => !(s.game_id === gameId && s.lato === lato))
-    return saveSheets([...list, { id: newId(), game_id: gameId, lato, url, created_at: new Date().toISOString() }])
-  },
-  async deleteScoresheet(id) {
-    if (!admin()) return NOT_ALLOWED
-    return saveSheets(sheets().filter((s) => s.id !== id))
   },
   async cancelPresence(id) {
     const d = db()
