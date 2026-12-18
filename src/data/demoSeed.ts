@@ -20,8 +20,9 @@ export interface DemoDb {
   giorni_apertura?: number[]
 }
 
-const u = (id: string, nome: string, cognome: string, roles: Role[]): DemoUser => ({
-  id, email: `${nome.toLowerCase()}.demo@example.com`, nome, cognome, roles, consenso_privacy_at: '2026-12-01T00:00:00Z',
+const u = (id: string, nome: string, cognome: string, roles: Role[], stato: DemoUser['stato'] = 'attivo'): DemoUser => ({
+  id, email: `${nome.toLowerCase()}.demo@example.com`, nome, cognome, roles, stato, created_at: '2026-12-01T00:00:00Z',
+  consenso_privacy_at: stato === 'attivo' ? '2026-12-01T00:00:00Z' : null,
 })
 
 const OPERA = `[Event "Torneo Demo di Natale"]
@@ -57,10 +58,11 @@ export function demoSeed(today: string): DemoDb {
       u('u-giulia', 'Giulia', 'Bianchi', ['associato']),
       u('u-mario', 'Mario', 'Rossi', ['associato', 'istruttore']),
       u('u-luca', 'Luca', 'Verdi', ['torneo']),
+      u('u-chiara', 'Chiara', 'Neri', [], 'in_attesa'),
     ],
     groups: [
-      { id: 'gr-daniele', slug: 'daniele-pirozzini', nome: 'Corso Daniele Pirozzini', link_materiali: 'https://example.com/materiali-daniele', attivo: true },
-      { id: 'gr-mario', slug: 'mario-rossi', nome: 'Corso Mario Rossi', link_materiali: null, attivo: true },
+      { id: 'gr-daniele', slug: 'daniele', nome: 'Didattica di Daniele Pirozzini', link_materiali: 'https://drive.google.com/drive/folders/esempio-daniele', attivo: true },
+      { id: 'gr-mario', slug: 'mario', nome: 'Didattica di Mario Rossi', link_materiali: null, attivo: true },
     ],
     members: [{ user_id: 'u-andrea', group_id: 'gr-daniele' }, { user_id: 'u-giulia', group_id: 'gr-mario' }],
     instructors: [{ user_id: 'u-daniele', group_id: 'gr-daniele' }, { user_id: 'u-mario', group_id: 'gr-mario' }],

@@ -34,3 +34,6 @@ Il modello si scarica dalla pagina di import.
 
 ## Da verificare
 L'import TRF è costruito sul formato ufficiale FIDE e provato con file d'esempio. Va confermato con un file vero esportato da Vega dagli arbitri del circolo.
+
+## File .vegz
+Il file `.vegz` è il file di lavoro di Vega: non è un formato pubblico e i suoi contenuti sono codificati, quindi l'app non lo può leggere. All'arbitro chiediamo, oltre al `.vegz`, l'export **TRF** dello stesso torneo (in Vega: menu di esportazione del report FIDE), da mettere nella stessa cartella del Drive dell'associazione. L'admin carica il TRF in *Tornei → torneo → Importa abbinamenti*.

@@ -18,7 +18,7 @@ export const supabaseApi: DataApi = {
     const id = await uid()
     if (!id) return null
     const [p, r, m, t] = await Promise.all([
-      supabase.from('profiles').select('id,email,nome,cognome,consenso_privacy_at').eq('id', id).maybeSingle(),
+      supabase.from('profiles').select('id,email,nome,cognome,consenso_privacy_at,stato,created_at').eq('id', id).maybeSingle(),
       supabase.from('user_roles').select('role').eq('user_id', id),
       supabase.from('group_members').select('course_groups(slug)').eq('user_id', id),
       supabase.from('group_instructors').select('course_groups(slug)').eq('user_id', id),
@@ -28,7 +28,10 @@ export const supabaseApi: DataApi = {
       ((rows as { course_groups: { slug: string } | null }[] | null) ?? []).map((x) => x.course_groups?.slug).filter((x): x is string => !!x)
     return {
       profile: p.data as Profile,
-      access: { roles: ((r.data ?? []) as { role: Role }[]).map((x) => x.role), memberOf: slugs(m.data), teaches: slugs(t.data) },
+      // a pending or rejected account has no permissions (RLS enforces the same)
+      access: (p.data as Profile).stato === 'attivo'
+        ? { roles: ((r.data ?? []) as { role: Role }[]).map((x) => x.role), memberOf: slugs(m.data), teaches: slugs(t.data) }
+        : { roles: [], memberOf: [], teaches: [] },
     }
   },
   onAuthChange(cb) {
@@ -45,6 +48,10 @@ export const supabaseApi: DataApi = {
     return error ? 'Email o password non corretti.' : null
   },
   async signOut() { await supabase.auth.signOut() },
+  async requestSignup({ nome, cognome, email, redirectTo }) {
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: redirectTo, data: { nome, cognome } } })
+    return error ? 'Iscrizione non riuscita: ' + error.message : null
+  },
   async acceptPrivacy(versione) { await supabase.rpc('accept_privacy', { versione }) },
 
   // presenze
@@ -87,15 +94,16 @@ export const supabaseApi: DataApi = {
 
   // admin
   async listUsers(): Promise<UserRow[]> {
-    const { data } = await supabase.from('profiles').select('id,email,nome,cognome,consenso_privacy_at,user_roles(role),group_members(group_id)').order('cognome')
+    const { data } = await supabase.from('profiles').select('id,email,nome,cognome,consenso_privacy_at,stato,created_at,user_roles(role),group_members(group_id)').order('cognome')
     return ((data ?? []) as unknown as (Profile & { user_roles: { role: Role }[]; group_members: { group_id: string }[] })[]).map((u) => ({
-      id: u.id, email: u.email, nome: u.nome, cognome: u.cognome, consenso_privacy_at: u.consenso_privacy_at,
+      id: u.id, email: u.email, nome: u.nome, cognome: u.cognome, consenso_privacy_at: u.consenso_privacy_at, stato: u.stato, created_at: u.created_at,
       roles: u.user_roles.map((x) => x.role), groupIds: u.group_members.map((x) => x.group_id),
     }))
   },
   async setRole(user_id, role, on) {
     return err((on ? await supabase.from('user_roles').insert({ user_id, role }) : await supabase.from('user_roles').delete().match({ user_id, role })).error)
   },
+  async setUserStatus(u, nuovo) { return err((await supabase.rpc('set_user_status', { u, nuovo })).error) },
   async setGroupMember(user_id, group_id, on) {
     return err((on ? await supabase.from('group_members').insert({ user_id, group_id }) : await supabase.from('group_members').delete().match({ user_id, group_id })).error)
   },

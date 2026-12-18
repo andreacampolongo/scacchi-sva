@@ -3,6 +3,8 @@ import { api } from '../data'
 import { useAuth } from '../lib/auth'
 import { visibleSections, type Section } from '../lib/permissions'
 import { ConsentPage } from '../features/privacy/ConsentPage'
+import { PendingPage } from '../features/auth/PendingPage'
+import { isApproved } from '../data/types'
 import { Logo } from './Logo'
 import { PINNED_USER } from '../data/demoApi'
 import { IconBook, IconCalendar, IconGear, IconHome, IconTrophy } from './Icons'
@@ -21,6 +23,7 @@ export function Layout() {
 
   if (loading) return <div className="grid h-full place-items-center"><Logo size={72} /></div>
   if (!profile) return <Navigate to="/login" replace />
+  if (!isApproved(profile)) return <PendingPage profile={profile} />
   if (!profile.consenso_privacy_at) return <ConsentPage />
 
   const sections = visibleSections(access)

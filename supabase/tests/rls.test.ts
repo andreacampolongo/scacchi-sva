@@ -28,6 +28,7 @@ const U = {
   andrea: '00000000-0000-0000-0000-000000000003',
   luca: '00000000-0000-0000-0000-000000000004',
   giulia: '00000000-0000-0000-0000-000000000005',
+  nuovo: '00000000-0000-0000-0000-000000000006',
 }
 const G = { daniele: '10000000-0000-0000-0000-000000000001', mario: '10000000-0000-0000-0000-000000000002' }
 const T = { pubblico: '20000000-0000-0000-0000-000000000001', privato: '20000000-0000-0000-0000-000000000002', bozza: '20000000-0000-0000-0000-000000000003' }
@@ -51,10 +52,11 @@ beforeAll(async () => {
 
   await db.exec(`
     insert into auth.users (id, email) values
-      ('${U.admin}','admin@x'),('${U.daniele}','daniele@x'),('${U.andrea}','andrea@x'),('${U.luca}','luca@x'),('${U.giulia}','giulia@x');
+      ('${U.admin}','admin@x'),('${U.daniele}','daniele@x'),('${U.andrea}','andrea@x'),('${U.luca}','luca@x'),('${U.giulia}','giulia@x'),('${U.nuovo}','nuovo@x');
+    update public.profiles set stato = 'attivo' where id <> '${U.nuovo}';
     insert into public.user_roles values
       ('${U.admin}','admin'),('${U.daniele}','istruttore'),('${U.daniele}','associato'),
-      ('${U.andrea}','associato'),('${U.andrea}','torneo'),('${U.luca}','torneo'),('${U.giulia}','associato');
+      ('${U.andrea}','associato'),('${U.andrea}','torneo'),('${U.luca}','torneo'),('${U.giulia}','associato'),('${U.nuovo}','associato');
     insert into public.course_groups (id, slug, nome) values ('${G.daniele}','daniele-pirozzini','Corso Daniele'),('${G.mario}','mario-rossi','Corso Mario');
     insert into public.group_members values ('${U.andrea}','${G.daniele}'),('${U.giulia}','${G.mario}');
     insert into public.group_instructors values ('${U.daniele}','${G.daniele}');
@@ -70,7 +72,28 @@ beforeAll(async () => {
 describe('profili creati dal trigger', () => {
   it('ogni utente auth ha un profilo', async () => {
     const r = await db.query('select count(*)::int as n from public.profiles')
-    expect((r.rows[0] as { n: number }).n).toBe(5)
+    expect((r.rows[0] as { n: number }).n).toBe(6)
+  })
+})
+
+describe('iscrizione in attesa di approvazione', () => {
+  it('chi è in attesa non ha permessi, anche con un ruolo assegnato', async () => {
+    expect(await as(U.nuovo, 'select * from public.tournaments')).toHaveLength(0)
+    await expect(as(U.nuovo, `insert into public.attendances (user_id, giorno) values ('${U.nuovo}','2026-12-18')`)).rejects.toThrow()
+    const [p] = await as<{ stato: string }>(U.nuovo, 'select stato from public.profiles')
+    expect(p.stato).toBe('in_attesa')
+  })
+  it("non può approvarsi da solo né cambiare il proprio stato", async () => {
+    await expect(as(U.nuovo, `select public.set_user_status('${U.nuovo}','attivo')`)).rejects.toThrow(/admin/)
+    await expect(as(U.nuovo, `update public.profiles set stato = 'attivo' where id = '${U.nuovo}'`)).rejects.toThrow()
+    await expect(as(U.andrea, `select public.set_user_status('${U.nuovo}','attivo')`)).rejects.toThrow(/admin/)
+  })
+  it("dopo l'approvazione dell'admin vede i tornei pubblici; se rifiutato perde i ruoli", async () => {
+    await as(U.admin, `select public.set_user_status('${U.nuovo}','attivo')`)
+    expect((await as<{ nome: string }>(U.nuovo, 'select nome from public.tournaments')).map((x) => x.nome)).toEqual(['Pubblico'])
+    await as(U.admin, `select public.set_user_status('${U.nuovo}','rifiutato')`)
+    expect(await as(U.nuovo, 'select * from public.tournaments')).toHaveLength(0)
+    expect(await as(U.admin, `select * from public.user_roles where user_id = '${U.nuovo}'`)).toHaveLength(0)
   })
 })
 

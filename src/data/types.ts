@@ -6,7 +6,12 @@ export interface Profile {
   nome: string
   cognome: string
   consenso_privacy_at: string | null
+  /** Sign-up state: new accounts wait for an admin's approval. Missing = 'attivo' (older demo data). */
+  stato?: AccountState
+  created_at?: string
 }
+export type AccountState = 'in_attesa' | 'attivo' | 'rifiutato'
+export const isApproved = (p: Pick<Profile, 'stato'>) => (p.stato ?? 'attivo') === 'attivo'
 
 export interface Me { profile: Profile; access: Access }
 
