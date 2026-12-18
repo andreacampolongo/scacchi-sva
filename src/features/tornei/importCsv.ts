@@ -1,7 +1,7 @@
 // CSV pairing import: "turno;scacchiera;bianco;nero;risultato[;elo_bianco;elo_nero]".
 // Pure functions (parse + plan) so they can be unit-tested; applyImport talks to the DataApi.
 import type { DataApi } from '../../data/api'
-import type { Game, Result, TournamentBundle } from '../../data/types'
+import type { Game, Result, Tournament, TournamentBundle } from '../../data/types'
 
 export interface CsvRow {
   line: number
@@ -129,12 +129,19 @@ export interface NewPlayer { nome: string; elo: number | null; idFide: string | 
 export interface PlayerLink { playerId: string; nome: string; userId: string }
 export interface ImportOptions {
   /** Extra data per player (by nameKey), e.g. from a TRF file. */
-  info?: Map<string, { idFide: string | null; numero: number }>
+  info?: Map<string, { idFide: string | null; numero: number; posizione?: number | null }>
+  /** Tournament settings read from the file (rounds, scoring…): only differences are applied. */
+  tournament?: TournamentPatch
   /** Club accounts to link players to, by name. */
   users?: { id: string; nome: string; cognome: string }[]
 }
+export type TournamentPatch = Partial<Pick<Tournament, 'num_turni' | 'cadenza' | 'punti_vittoria' | 'punti_patta' | 'punti_bye'>>
 export interface ImportPlan {
   sectionId: string
+  /** tournament settings that change */
+  tournamentPatch: TournamentPatch
+  /** official positions (tie-breaks) to save, by player name */
+  positions: { nome: string; posizione: number }[]
   newPlayers: NewPlayer[]
   links: PlayerLink[]
   rounds: PlannedRound[]
@@ -201,11 +208,25 @@ export function planImport(b: TournamentBundle, sectionId: string, input: CsvRow
     }
     rounds.push({ numero, exists: !!round, games })
   }
-  return { sectionId, newPlayers: [...newPlayers.values()], links, rounds, errors }
+  const tournamentPatch = Object.fromEntries(Object.entries(opts.tournament ?? {})
+    .filter(([k, v]) => v != null && (b.tournament as unknown as Record<string, unknown>)[k] !== v)) as TournamentPatch
+  const positions: ImportPlan['positions'] = []
+  for (const [key, inf] of opts.info ?? []) {
+    if (!inf.posizione) continue
+    const existing = (inf.idFide && players.find((p) => p.id_fide === inf.idFide)) || known.get(key)
+    const nome = existing?.nome ?? [...newPlayers.values()].find((p) => nameKey(p.nome) === key)?.nome
+    if (nome && existing?.posizione !== inf.posizione) positions.push({ nome, posizione: inf.posizione })
+  }
+  positions.sort((a, c) => a.posizione - c.posizione)
+  return { sectionId, tournamentPatch, positions, newPlayers: [...newPlayers.values()], links, rounds, errors }
 }
 
 /** Applies a plan: creates players and rounds, then creates/updates games. Returns the first error, if any. */
 export async function applyImport(api: DataApi, b: TournamentBundle, plan: ImportPlan, publish: boolean): Promise<string | null> {
+  if (Object.keys(plan.tournamentPatch).length) {
+    const { error } = await api.saveTournament({ ...b.tournament, ...plan.tournamentPatch })
+    if (error) return error
+  }
   const used = new Set(b.players.map((p) => p.numero_partenza))
   let next = Math.max(0, ...b.players.map((p) => p.numero_partenza ?? 0), ...plan.newPlayers.map((p) => p.numero ?? 0)) + 1
   for (const p of plan.newPlayers) {
@@ -224,7 +245,12 @@ export async function applyImport(api: DataApi, b: TournamentBundle, plan: Impor
   }
   const fresh = await api.getTournament(b.tournament.id)
   if (!fresh) return 'Torneo non trovato.'
-  const pid = new Map(fresh.players.filter((p) => p.section_id === plan.sectionId).map((p) => [nameKey(p.nome), p.id]))
+  const inSection = fresh.players.filter((p) => p.section_id === plan.sectionId)
+  const pid = new Map(inSection.map((p) => [nameKey(p.nome), p.id]))
+  for (const { nome, posizione } of plan.positions) {
+    const p = inSection.find((x) => nameKey(x.nome) === nameKey(nome))
+    if (p && p.posizione !== posizione) { const e = await api.savePlayer({ ...p, posizione }); if (e) return e }
+  }
   for (const r of plan.rounds) {
     const round = fresh.rounds.find((x) => x.section_id === plan.sectionId && x.numero === r.numero)!
     for (const g of r.games) {

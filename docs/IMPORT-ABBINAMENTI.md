@@ -33,7 +33,12 @@ Il modello si scarica dalla pagina di import.
 - **Errori** (turno o scacchiera non numerici, risultato sconosciuto, scacchiera ripetuta, giocatore due volte nello stesso turno): l'anteprima indica la riga e l'import non parte finché non sono corretti.
 
 ## Da verificare
-L'import TRF è costruito sul formato ufficiale FIDE e provato con file d'esempio. Va confermato con un file vero esportato da Vega dagli arbitri del circolo.
+Provato con un file vero esportato da **Vega 12.1.19** (TRF 2026, 37 giocatori, 7 turni): punti e posizioni in classifica coincidono con quelli di Vega.
+
+Dal file l'app prende anche:
+- **numero di turni** e **cadenza** (la cadenza solo se nel torneo è vuota);
+- **punteggio** del torneo: per esempio 3 punti la vittoria, 1 la patta, 3 il BYE in alcuni blitz. La classifica dell'app usa questi punti. Si può impostare anche a mano in *Modifica torneo*;
+- **posizione finale calcolata da Vega**, cioè con gli spareggi (Buchholz ecc.): a parità di punti la classifica dell'app segue quell'ordine. Ricaricando il file dopo ogni turno l'ordine resta aggiornato.
 
 ## File .vegz
 Il file `.vegz` è il file di lavoro di Vega: non è un formato pubblico e i suoi contenuti sono codificati, quindi l'app non lo può leggere. All'arbitro chiediamo, oltre al `.vegz`, l'export **TRF** dello stesso torneo (in Vega: menu di esportazione del report FIDE), da mettere nella stessa cartella del Drive dell'associazione. L'admin carica il TRF in *Tornei → torneo → Importa abbinamenti*.

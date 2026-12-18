@@ -6,7 +6,7 @@ import { isAdmin } from '../../lib/permissions'
 import { fmtDate, fromIso } from '../../lib/dates'
 import { downloadText, fileSafe } from '../../lib/download'
 import { currentRound, exportPgn, myGame, playerName, RESULTS, resultLabel, STATO_TORNEO, STATO_TURNO } from './model'
-import { fmtPoints, standings } from './standings'
+import { fmtPoints, isStandardScoring, scoringLabel, scoringOf, standings } from './standings'
 import { useTournament } from './useTournament'
 
 type Tab = 'turni' | 'classifica' | 'giocatori'
@@ -204,10 +204,12 @@ function PairingForm({ bundle, round, nextBoard, used }: { bundle: TournamentBun
 }
 
 function Standings({ bundle, sectionId }: { bundle: TournamentBundle; sectionId: string }) {
+  const scoring = scoringOf(bundle.tournament)
   const rows = useMemo(() => {
     const rIds = new Set(bundle.rounds.filter((r) => r.section_id === sectionId).map((r) => r.id))
-    return standings(bundle.players.filter((p) => p.section_id === sectionId), bundle.games.filter((g) => rIds.has(g.round_id)))
+    return standings(bundle.players.filter((p) => p.section_id === sectionId), bundle.games.filter((g) => rIds.has(g.round_id)), scoringOf(bundle.tournament))
   }, [bundle, sectionId])
+  const official = rows.some((r) => r.player.posizione)
 
   return (
     <div className="card overflow-hidden p-0">
@@ -227,7 +229,12 @@ function Standings({ bundle, sectionId }: { bundle: TournamentBundle; sectionId:
           ))}
         </tbody>
       </table>
-      <p className="p-2 text-xs text-stone-400">Classifica provvisoria per punti. Gli spareggi ufficiali arriveranno con l'import dal programma di abbinamento.</p>
+      <p className="p-2 text-xs text-stone-500">
+        {isStandardScoring(scoring) ? '' : `Punteggio: ${scoringLabel(scoring)}. `}
+        {official
+          ? 'A parità di punti vale l\'ordine calcolato da Vega con gli spareggi (ultimo file importato).'
+          : 'A parità di punti l\'ordine è provvisorio: gli spareggi arrivano importando il file di Vega.'}
+      </p>
     </div>
   )
 }

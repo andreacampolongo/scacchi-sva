@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { isApproved } from '../../data/types'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { api, type NewTournament, type Player, type TournamentBundle, type UserRow } from '../../data'
 import { useAuth } from '../../lib/auth'
@@ -63,6 +64,16 @@ function Details({ initial, id, onSaved }: { initial: NewTournament; id?: string
         <div><label className="label">Turni</label><input className="input" type="number" min={1} max={30} value={t.num_turni ?? ''} onChange={(e) => set('num_turni', e.target.value ? Number(e.target.value) : null)} /></div>
       </div>
       <div>
+        <label className="label" htmlFor="punteggio">Punteggio</label>
+        <select id="punteggio" className="input" value={(t.punti_vittoria ?? 1) === 3 ? '3' : '1'}
+          onChange={(e) => setT({ ...t, ...(e.target.value === '3'
+            ? { punti_vittoria: 3, punti_patta: 1, punti_bye: 3 }
+            : { punti_vittoria: 1, punti_patta: 0.5, punti_bye: 1 }) })}>
+          <option value="1">Classico: vittoria 1, patta ½</option>
+          <option value="3">Vittoria 3, patta 1 (es. alcuni blitz)</option>
+        </select>
+      </div>
+      <div>
         <label className="label">Stato</label>
         <select className="input" value={t.stato} onChange={(e) => set('stato', e.target.value as NewTournament['stato'])}>
           {Object.entries(STATO_TORNEO).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -105,7 +116,7 @@ function Sections({ bundle }: { bundle: TournamentBundle }) {
 
 function Players({ bundle }: { bundle: TournamentBundle }) {
   const [users, setUsers] = useState<UserRow[]>([])
-  useEffect(() => { api.listUsers().then(setUsers) }, [])
+  useEffect(() => { api.listUsers().then((u) => setUsers(u.filter(isApproved))) }, [])
   const empty = (): Omit<Player, 'id'> => ({
     tournament_id: bundle.tournament.id, section_id: bundle.sections[0]?.id ?? null, user_id: null,
     nome: '', elo: null, id_fide: null, numero_partenza: bundle.players.length + 1,
