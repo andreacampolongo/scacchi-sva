@@ -1,7 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+// `||` (not `??`): CI injects empty strings when the variables are not set yet
+const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined) || undefined
+const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || undefined
 
 export const isConfigured = Boolean(url && anonKey)
 

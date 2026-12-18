@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canUploadScoresheet, visibleGroups, visibleSections, type Access } from './permissions'
+import { visibleGroups, visibleSections, type Access } from './permissions'
 
 const groups = ['daniele-pirozzini', 'mario-rossi']
 
@@ -12,9 +12,6 @@ describe('caso di test Andrea Campolongo', () => {
   it('in Didattica vede solo il corso di Daniele Pirozzini', () => {
     expect(visibleGroups(andrea, groups)).toEqual(['daniele-pirozzini'])
   })
-  it('non può caricare formulari', () => {
-    expect(canUploadScoresheet(andrea)).toBe(false)
-  })
 })
 
 describe('altri profili', () => {
@@ -26,10 +23,9 @@ describe('altri profili', () => {
     expect(visibleSections(d)).toContain('presenze')
     expect(visibleGroups(d, groups)).toEqual(['daniele-pirozzini'])
   })
-  it('admin vede tutto e carica formulari', () => {
+  it('admin vede tutto', () => {
     const a: Access = { roles: ['admin'], memberOf: [], teaches: [] }
     expect(visibleSections(a)).toContain('admin')
     expect(visibleGroups(a, groups)).toEqual(groups)
-    expect(canUploadScoresheet(a)).toBe(true)
   })
 })

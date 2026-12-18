@@ -7,17 +7,23 @@ App per telefono (PWA) del circolo: **Presenze**, **Didattica**, **Tornei** e ar
 | Produzione | `main` | `https://andreacampolongo.github.io/scacchi-sva/` | progetto Supabase *sva-prod* |
 | Test | `test` | `https://andreacampolongo.github.io/scacchi-sva/test/` | progetto Supabase *sva-test* (con dati demo) |
 
+## Modalità demo
+
+Per vedere l'app con gli occhi di tutti i ruoli insieme, apri **Vedi tutti i ruoli affiancati** dalla schermata di accesso (indirizzo `#/ruoli`).
+Finché Supabase non è configurato l'app parte in **modalità demo**: si sceglie con quale utente entrare (admin, Daniele, Andrea, …) e i dati di esempio restano solo nel browser di chi la usa. Utile per mostrarla al direttivo e per sviluppare. "Ripristina dati demo" nella schermata iniziale riporta tutto allo stato iniziale.
+
 ## Documentazione
 - [Primo setup (Supabase, GitHub, chiavi)](docs/SETUP.md)
 - [Come lavoriamo: branch `test` e `main`](docs/CONTRIBUIRE.md)
 - [Gestire utenti e tag](docs/GESTIONE-UTENTI.md)
+- [Importare gli abbinamenti (Vega / CSV)](docs/IMPORT-ABBINAMENTI.md)
 - [Backup e cancellazione dati](docs/BACKUP.md)
 - [Fasi del progetto](docs/ROADMAP.md)
 
 ## Avvio in locale
 ```bash
 npm install
-cp .env.example .env.local   # inserisci URL e anon key del progetto Supabase di TEST
+# (facoltativo) cp .env.example .env.local con URL e anon key di Supabase TEST; senza, parte la demo
 npm run dev
 ```
 

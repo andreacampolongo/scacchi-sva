@@ -1,63 +1,71 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { supabase } from '../../lib/supabase'
+import { api, type Group, type UserRow } from '../../data'
+import { isApproved } from '../../data/types'
 
-interface Group { id: string; slug: string; nome: string; link_materiali: string | null; group_instructors: { user_id: string }[] }
-interface Person { id: string; nome: string; cognome: string }
+/** Tag = short lowercase name, e.g. "daniele". */
+const toTag = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+const report = (e: string | null) => { if (e) alert(e) }
 
-const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-
+/**
+ * Instructor tags: a tag (e.g. "daniele") links an instructor and their folder on the club Drive.
+ * Users with the tag see that folder and the instructor's notices in Didattica (enforced by RLS).
+ */
 export function GroupsAdmin() {
   const [groups, setGroups] = useState<Group[]>([])
-  const [people, setPeople] = useState<Person[]>([])
+  const [people, setPeople] = useState<UserRow[]>([])
+  const [tag, setTag] = useState('')
   const [nome, setNome] = useState('')
 
   const load = async () => {
-    const [g, p] = await Promise.all([
-      supabase.from('course_groups').select('id,slug,nome,link_materiali,group_instructors(user_id)').order('nome'),
-      supabase.from('profiles').select('id,nome,cognome').order('cognome'),
-    ])
-    setGroups((g.data as unknown as Group[]) ?? [])
-    setPeople(p.data ?? [])
+    const [g, p] = await Promise.all([api.listGroups(), api.listUsers()])
+    setGroups(g)
+    setPeople(p.filter(isApproved))
   }
   useEffect(() => { load() }, [])
 
   async function create(e: FormEvent) {
     e.preventDefault()
-    await supabase.from('course_groups').insert({ nome, slug: slugify(nome) })
-    setNome('')
-    load()
-  }
-  async function saveLink(id: string, link: string) {
-    await supabase.from('course_groups').update({ link_materiali: link || null }).eq('id', id)
-    load()
-  }
-  async function setInstructor(gid: string, uid: string) {
-    await supabase.from('group_instructors').delete().eq('group_id', gid)
-    if (uid) await supabase.from('group_instructors').insert({ group_id: gid, user_id: uid })
+    const t = toTag(tag)
+    if (!t) return
+    report(await api.createGroup(nome.trim() || `Didattica di ${tag.trim()}`, t))
+    setTag(''); setNome('')
     load()
   }
 
   return (
     <>
-      <form onSubmit={create} className="card flex gap-2">
-        <input className="input" placeholder="Nuovo corso, es. Daniele Pirozzini" required value={nome} onChange={(e) => setNome(e.target.value)} />
-        <button className="btn-primary">Crea</button>
-      </form>
-      <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-        Attenzione: chi possiede il link di una cartella OneDrive condivisa può aprirla, anche se non è iscritto al corso.
+      <p className="text-sm text-stone-600">
+        Ogni tag collega un istruttore alla sua cartella sul Drive dell'associazione. Chi ha il tag (lo assegni in <b>Utenti e permessi</b>) vede in Didattica quella cartella e gli avvisi dell'istruttore.
       </p>
-      {groups.map((g) => (
-        <article key={g.id} className="card space-y-2">
-          <h2 className="h2">{g.nome} <span className="chip">corso:{g.slug}</span></h2>
-          <label className="label">Istruttore</label>
-          <select className="input" value={g.group_instructors[0]?.user_id ?? ''} onChange={(e) => setInstructor(g.id, e.target.value)}>
-            <option value="">— nessuno —</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{p.nome} {p.cognome}</option>)}
-          </select>
-          <label className="label">Link materiali (OneDrive)</label>
-          <input className="input" defaultValue={g.link_materiali ?? ''} onBlur={(e) => saveLink(g.id, e.target.value)} placeholder="https://1drv.ms/…" />
-        </article>
-      ))}
+      <form onSubmit={create} className="card space-y-2">
+        <h2 className="h2">Nuovo tag</h2>
+        <input className="input" placeholder="Tag, es. daniele" required value={tag} onChange={(e) => setTag(e.target.value)} />
+        {tag && <p className="text-xs text-stone-500">Il tag sarà: <b>{toTag(tag)}</b></p>}
+        <input className="input" placeholder="Titolo in Didattica, es. Didattica di Daniele Pirozzini" value={nome} onChange={(e) => setNome(e.target.value)} />
+        <button className="btn-primary w-full">Crea tag</button>
+      </form>
+      <p className="rounded-lg border-l-4 border-accent bg-sand/50 p-3 text-xs">
+        Su Drive condividi la cartella solo con le email degli iscritti al tag: chi possiede un link "chiunque abbia il link" può aprirla anche senza essere iscritto.
+      </p>
+      {groups.map((g) => {
+        const members = people.filter((p) => p.groupIds.includes(g.id))
+        return (
+          <article key={g.id} className="card space-y-2">
+            <h2 className="h2 flex items-center gap-2"><span className="chip bg-brand text-accent">tag {g.slug}</span>{g.nome}</h2>
+            <label className="label" htmlFor={`ist-${g.id}`}>Istruttore</label>
+            <select id={`ist-${g.id}`} className="input" value={g.instructorIds[0] ?? ''} onChange={async (e) => { report(await api.setInstructor(g.id, e.target.value || null)); load() }}>
+              <option value="">— nessuno —</option>
+              {people.map((p) => <option key={p.id} value={p.id}>{p.nome} {p.cognome}</option>)}
+            </select>
+            <label className="label" htmlFor={`drive-${g.id}`}>Cartella sul Drive dell'associazione</label>
+            <input id={`drive-${g.id}`} className="input" defaultValue={g.link_materiali ?? ''} placeholder="https://drive.google.com/drive/folders/…"
+              onBlur={async (e) => { if ((e.target.value || null) !== g.link_materiali) { report(await api.updateGroupLink(g.id, e.target.value.trim() || null)); load() } }} />
+            <p className="text-xs text-stone-500">
+              {members.length ? `Con questo tag (${members.length}): ${members.map((m) => `${m.nome} ${m.cognome}`).join(', ')}` : 'Nessun utente ha ancora questo tag.'}
+            </p>
+          </article>
+        )
+      })}
     </>
   )
 }

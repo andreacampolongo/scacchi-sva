@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { supabase } from '../../lib/supabase'
-
-interface Slot { id: string; nome: string; ora_inizio: string | null; ora_fine: string | null; ordine: number; attivo: boolean }
+import { api, type Slot } from '../../data'
+import { WEEKDAY_NAMES } from '../../lib/openDays'
 
 export function SlotsAdmin() {
   const [slots, setSlots] = useState<Slot[]>([])
@@ -9,22 +8,39 @@ export function SlotsAdmin() {
   const [da, setDa] = useState('')
   const [a, setA] = useState('')
 
-  const load = () => supabase.from('time_slots').select('*').order('ordine').then(({ data }) => setSlots(data ?? []))
-  useEffect(() => { load() }, [])
+  const [openDays, setOpenDays] = useState<number[]>([])
+  const load = () => api.listSlots(true).then(setSlots)
+  useEffect(() => { load(); api.getOpenDays().then(setOpenDays) }, [])
+
+  async function toggleDay(n: number) {
+    const next = openDays.includes(n) ? openDays.filter((d) => d !== n) : [...openDays, n].sort()
+    const e = await api.setOpenDays(next)
+    if (e) alert(e)
+    else setOpenDays(next)
+  }
 
   async function add(e: FormEvent) {
     e.preventDefault()
-    await supabase.from('time_slots').insert({ nome, ora_inizio: da || null, ora_fine: a || null, ordine: slots.length })
+    await api.addSlot({ nome, ora_inizio: da || null, ora_fine: a || null, ordine: slots.length })
     setNome(''); setDa(''); setA('')
-    load()
-  }
-  async function toggle(s: Slot) {
-    await supabase.from('time_slots').update({ attivo: !s.attivo }).eq('id', s.id)
     load()
   }
 
   return (
     <>
+      <section className="card space-y-2">
+        <h2 className="h2">Giorni di apertura</h2>
+        <p className="text-xs text-stone-500">Le presenze si possono segnare solo in questi giorni.</p>
+        <div className="flex flex-wrap gap-2">
+          {WEEKDAY_NAMES.map((n, i) => (
+            <button key={n} aria-pressed={openDays.includes(i + 1)} onClick={() => toggleDay(i + 1)}
+              className={`min-h-11 rounded-xl px-3 text-sm capitalize ${openDays.includes(i + 1) ? 'bg-brand font-semibold text-accent' : 'bg-white ring-1 ring-sand'}`}>
+              {n.slice(0, 3)}
+            </button>
+          ))}
+        </div>
+      </section>
+      <h2 className="h2">Fasce orarie</h2>
       <form onSubmit={add} className="card space-y-2">
         <input className="input" placeholder="Nome fascia, es. Pomeriggio" required value={nome} onChange={(e) => setNome(e.target.value)} />
         <div className="flex gap-2">
@@ -35,8 +51,8 @@ export function SlotsAdmin() {
       </form>
       {slots.map((s) => (
         <div key={s.id} className="card flex items-center justify-between">
-          <span>{s.nome} {s.ora_inizio && <span className="text-sm text-slate-500">{s.ora_inizio.slice(0, 5)}–{s.ora_fine?.slice(0, 5)}</span>}</span>
-          <button className={s.attivo ? 'btn-secondary min-h-10' : 'btn-primary min-h-10'} onClick={() => toggle(s)}>{s.attivo ? 'Disattiva' : 'Attiva'}</button>
+          <span>{s.nome} {s.ora_inizio && <span className="text-sm text-stone-500">{s.ora_inizio.slice(0, 5)}–{s.ora_fine?.slice(0, 5)}</span>}</span>
+          <button className={s.attivo ? 'btn-secondary min-h-10' : 'btn-primary min-h-10'} onClick={async () => { await api.setSlotActive(s.id, !s.attivo); load() }}>{s.attivo ? 'Disattiva' : 'Attiva'}</button>
         </div>
       ))}
     </>

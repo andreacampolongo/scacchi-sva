@@ -1,17 +1,36 @@
-# Utenti e tag
+# Utenti, permessi e tag
 
-| Tag | Cosa vede |
+## Come entra una persona nuova
+1. Dalla schermata di accesso apre **"Non sei iscritto? Richiedi l'accesso"** e scrive nome, cognome ed email.
+2. Riceve un'email con un link per confermare l'indirizzo. Entrando vede "Iscrizione ricevuta": finché un admin non approva, non vede nessuna sezione (lo garantisce il database, non solo l'app).
+3. Un admin apre **Admin → Utenti e permessi → Richieste di iscrizione**, sceglie i ruoli (di solito `associato`) ed eventuali tag istruttore, poi tocca **Approva** (oppure **Rifiuta**).
+4. Al primo accesso dopo l'approvazione la persona accetta l'informativa privacy.
+
+Le richieste rifiutate restano in fondo alla pagina e si possono **riconsiderare**. Un account rifiutato perde tutti i ruoli e i tag.
+
+In alternativa un admin può **invitare direttamente** una persona (in fondo alla pagina): l'invitato è già approvato.
+
+## Ruoli
+| Ruolo | Cosa vede |
 |---|---|
-| `admin` | tutto + area Admin, caricamento formulari |
+| `admin` | tutto + area Admin, abbinamenti, risultati e PGN |
 | `associato` | Presenze, Didattica, Tornei |
 | `torneo` | solo Tornei (i suoi + quelli pubblici) |
-| `istruttore` + gruppo assegnato in *Admin → Corsi* | presenze e materiali dei propri allievi |
-| `corso:<nome>` | in Didattica vede i materiali di quel corso |
+| `istruttore` | le presenze degli allievi dei tag di cui è istruttore |
 
-**Invitare:** Admin → Utenti → *Invita un nuovo utente*. La persona riceve un'email con il link per entrare; al primo accesso accetta l'informativa privacy.
+I ruoli si cambiano in qualsiasi momento: Admin → Utenti e permessi → tocca la persona.
 
-**Accesso:** dalla schermata di login si può ricevere un link via email (consigliato per chi non ama le password) oppure usare la password.
+## Tag istruttore
+Un tag (es. `daniele`) collega **un istruttore** e **la sua cartella sul Drive dell'associazione**. Si gestiscono in **Admin → Tag istruttori**:
+- crea il tag (es. `daniele`, titolo "Didattica di Daniele Pirozzini");
+- scegli l'istruttore;
+- incolla il link della cartella Drive.
 
-**Minori di 14 anni:** si invita l'email del genitore.
+Chi ha il tag `daniele` vede in **Didattica** la cartella di Daniele e i suoi avvisi; Daniele vede le presenze di chi ha il suo tag.
 
-**Cancellare un utente e i suoi dati:** Admin → Utenti → apri la persona → *Cancella utente e dati*. Nei tornei resta solo il nome in classifica.
+**Attenzione:** l'app mostra il link solo a chi ha il tag, ma è Drive a decidere chi può aprire la cartella. Condividila con le email degli iscritti al tag, non con "chiunque abbia il link".
+
+## Altro
+- **Accesso:** link via email (consigliato) oppure password.
+- **Minori di 14 anni:** si iscrive o si invita l'email del genitore.
+- **Cancellare un utente e i suoi dati:** Admin → Utenti e permessi → apri la persona → *Cancella utente e dati*. Nei tornei resta solo il nome in classifica.

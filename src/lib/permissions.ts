@@ -6,7 +6,7 @@ export type Section = 'home' | 'presenze' | 'didattica' | 'tornei' | 'admin'
 
 export interface Access {
   roles: Role[]
-  /** slugs of the course groups the user studies in (tag `corso:<slug>`) */
+  /** tags (course group slugs, e.g. "daniele") of the instructors whose material the user sees */
   memberOf: string[]
   /** slugs of the course groups the user teaches */
   teaches: string[]
@@ -34,13 +34,12 @@ export function visibleGroups(a: Access, allGroupSlugs: string[]): string[] {
 }
 
 /** Uploading scoresheets / editing PGNs is reserved to admins (club decision, Dec 2026). */
-export const canUploadScoresheet = (a: Access) => isAdmin(a)
 
-/** Tags as shown in the admin UI, e.g. ["associato", "torneo", "corso:daniele-pirozzini"]. */
+/** Tags as shown in the admin UI, e.g. ["associato", "torneo", "tag daniele"]. */
 export function tagsOf(a: Access): string[] {
   return [
     ...a.roles,
-    ...a.memberOf.map((g) => `corso:${g}`),
+    ...a.memberOf.map((g) => `tag ${g}`),
     ...a.teaches.map((g) => `insegna:${g}`),
   ]
 }

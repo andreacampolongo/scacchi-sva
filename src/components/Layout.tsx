@@ -1,36 +1,56 @@
 import { Navigate, NavLink, Outlet } from 'react-router'
+import { api } from '../data'
 import { useAuth } from '../lib/auth'
-import { isConfigured } from '../lib/supabase'
 import { visibleSections, type Section } from '../lib/permissions'
 import { ConsentPage } from '../features/privacy/ConsentPage'
+import { PendingPage } from '../features/auth/PendingPage'
+import { isApproved } from '../data/types'
+import { Logo } from './Logo'
+import { PINNED_USER } from '../data/demoApi'
+import { IconBook, IconCalendar, IconGear, IconHome, IconTrophy } from './Icons'
+import type { ReactNode } from 'react'
 
-const NAV: Record<Section, { label: string; icon: string; to: string }> = {
-  home: { label: 'Home', icon: '♔', to: '/' },
-  presenze: { label: 'Presenze', icon: '📅', to: '/presenze' },
-  didattica: { label: 'Didattica', icon: '📚', to: '/didattica' },
-  tornei: { label: 'Tornei', icon: '🏆', to: '/tornei' },
-  admin: { label: 'Admin', icon: '⚙️', to: '/admin' },
+const NAV: Record<Section, { label: string; icon: ReactNode; to: string }> = {
+  home: { label: 'Home', icon: <IconHome />, to: '/' },
+  presenze: { label: 'Presenze', icon: <IconCalendar />, to: '/presenze' },
+  didattica: { label: 'Didattica', icon: <IconBook />, to: '/didattica' },
+  tornei: { label: 'Tornei', icon: <IconTrophy />, to: '/tornei' },
+  admin: { label: 'Admin', icon: <IconGear />, to: '/admin' },
 }
 
 export function Layout() {
-  const { loading, session, profile, access, signOut } = useAuth()
+  const { loading, profile, access, signOut } = useAuth()
 
-  if (!isConfigured) return <NotConfigured />
-  if (loading) return <div className="grid h-full place-items-center text-slate-500">Caricamento…</div>
-  if (!session) return <Navigate to="/login" replace />
-  if (profile && !profile.consenso_privacy_at) return <ConsentPage />
+  if (loading) return <div className="grid h-full place-items-center"><Logo size={72} /></div>
+  if (!profile) return <Navigate to="/login" replace />
+  if (!isApproved(profile)) return <PendingPage profile={profile} />
+  if (!profile.consenso_privacy_at) return <ConsentPage />
 
   const sections = visibleSections(access)
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-brand px-4 py-3 text-white">
-        <span className="font-bold">S.V.A. Scacchi</span>
-        <button className="text-sm underline" onClick={signOut}>Esci</button>
+      <header className="sticky top-0 z-10 bg-brand text-white shadow-md">
+        {api.mode === 'demo' && (
+          <div className="bg-accent px-4 py-1 text-center text-xs font-semibold tracking-wide text-brand">
+            MODALITÀ DEMO · {profile.nome} {profile.cognome}
+          </div>
+        )}
+        <div className="flex items-center gap-3 px-4 py-2.5">
+          <Logo size={42} onDark />
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-accent">A.S.D. Scacchi</div>
+            <div className="truncate font-display text-lg font-bold">Valle dell'Aniene</div>
+          </div>
+          {!PINNED_USER && <button className="min-h-11 shrink-0 text-xs text-white/80 underline-offset-2 hover:underline" onClick={signOut}>
+            {api.mode === 'demo' ? 'Cambia utente' : 'Esci'}
+          </button>}
+        </div>
+        <div className="h-1 bg-accent" />
       </header>
       <main className="flex-1 space-y-4 p-4 pb-28">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed inset-x-0 bottom-0 z-10 bg-brand pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_8px_rgba(0,0,0,.15)]">
         <ul className="mx-auto flex max-w-xl">
           {sections.map((s) => (
             <li key={s} className="flex-1">
@@ -38,28 +58,18 @@ export function Layout() {
                 to={NAV[s].to}
                 end={s === 'home'}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center text-xs ${isActive ? 'font-bold text-brand' : 'text-slate-500'}`
+                  `flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 text-xs ${
+                    isActive ? 'border-accent font-bold text-accent' : 'border-transparent text-white/70'
+                  }`
                 }
               >
-                <span className="text-xl" aria-hidden>{NAV[s].icon}</span>
+                {NAV[s].icon}
                 {NAV[s].label}
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
-    </div>
-  )
-}
-
-function NotConfigured() {
-  return (
-    <div className="mx-auto max-w-md space-y-3 p-6">
-      <h1 className="h1">Configurazione mancante</h1>
-      <p>
-        Mancano <code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code>. Copia <code>.env.example</code> in{' '}
-        <code>.env.local</code> e segui <code>docs/SETUP.md</code>.
-      </p>
     </div>
   )
 }

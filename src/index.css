@@ -1,22 +1,29 @@
 @import "tailwindcss";
 
-/* Club palette: placeholders until the official logo/colours arrive. */
+/* Club palette, taken from the S.V.A. logo: ink black, sand gold, white, on a warm cream background. */
 @theme {
-  --color-brand: #1e3a5f;
-  --color-brand-light: #2f5a8f;
-  --color-accent: #f5c542;
+  --color-brand: #1c1a17;        /* ink: header, primary buttons, headings */
+  --color-brand-light: #3a352e;
+  --color-accent: #c39a5f;       /* gold: highlights, active nav, focus */
+  --color-gold-dark: #85642f;    /* gold for text/links on light backgrounds (AA contrast) */
+  --color-cream: #f7f2e9;        /* page background */
+  --color-sand: #e9dfcc;         /* borders, chips, subtle fills */
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-slate-50 text-slate-900 antialiased; -webkit-tap-highlight-color: transparent; }
+body { @apply bg-cream text-brand antialiased; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 
-@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-[.98] disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-brand text-white; }
-@utility btn-secondary { @apply btn border border-slate-300 bg-white text-slate-800; }
-@utility btn-danger { @apply btn bg-red-600 text-white; }
-@utility card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200; }
-@utility input { @apply min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base; }
-@utility label { @apply mb-1 block text-sm font-medium text-slate-600; }
-@utility h1 { @apply text-2xl font-bold text-brand; }
-@utility h2 { @apply text-lg font-semibold; }
-@utility chip { @apply inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition active:scale-[.98] disabled:opacity-40; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-light; }
+@utility btn-gold { @apply btn bg-accent text-brand hover:brightness-105; }
+@utility btn-secondary { @apply btn border border-sand bg-white text-brand hover:border-accent; }
+@utility btn-danger { @apply btn bg-red-700 text-white; }
+@utility card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand; }
+@utility input { @apply min-h-12 w-full rounded-xl border border-sand bg-white px-3 text-base focus:border-accent focus:outline-none; }
+@utility label { @apply mb-1 block text-sm font-medium text-brand-light; }
+@utility h1 { @apply font-display text-2xl font-bold text-brand; }
+@utility h2 { @apply text-lg font-semibold text-brand; }
+@utility chip { @apply inline-flex items-center rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-brand; }
+@utility link { @apply font-medium text-gold-dark underline-offset-2 hover:underline; }
