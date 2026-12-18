@@ -20,6 +20,7 @@ export function LoginPage() {
         <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Associazione Sportiva Dilettantistica</p>
       </div>
       {api.mode === 'demo' ? <DemoLogin /> : <RealLogin />}
+      <SignupForm />
       <a href="#/privacy" className="text-center text-sm text-stone-500 underline">Informativa privacy</a>
     </div>
   )
@@ -81,5 +82,38 @@ function RealLogin() {
       </button>
       {msg && <p className="rounded-lg bg-stone-100 p-3 text-sm">{msg}</p>}
     </form>
+  )
+}
+
+/** Sign-up with email and name. The account then waits for an admin's approval. */
+function SignupForm() {
+  const [nome, setNome] = useState('')
+  const [cognome, setCognome] = useState('')
+  const [email, setEmail] = useState('')
+  const [msg, setMsg] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    const error = await api.requestSignup({ nome: nome.trim(), cognome: cognome.trim(), email: email.trim(), redirectTo: redirectTo() })
+    setBusy(false)
+    setMsg(error ?? 'Richiesta inviata. Apri il link che ti abbiamo mandato via email per confermare l\'indirizzo: poi un organizzatore approverà l\'iscrizione.')
+  }
+
+  return (
+    <details className="card">
+      <summary className="h2 cursor-pointer">Non sei iscritto? Richiedi l'accesso</summary>
+      <form onSubmit={submit} className="mt-3 space-y-3">
+        {api.mode === 'demo' && <p className="text-xs text-stone-500">In demo non parte nessuna email: entri subito come nuovo utente in attesa di approvazione.</p>}
+        <div className="grid grid-cols-2 gap-2">
+          <input className="input" placeholder="Nome" autoComplete="given-name" required value={nome} onChange={(e) => setNome(e.target.value)} />
+          <input className="input" placeholder="Cognome" autoComplete="family-name" required value={cognome} onChange={(e) => setCognome(e.target.value)} />
+        </div>
+        <input className="input" type="email" placeholder="Email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <button className="btn-gold w-full" disabled={busy}>Richiedi l'iscrizione</button>
+        {msg && <p className="rounded-lg bg-stone-100 p-3 text-sm">{msg}</p>}
+      </form>
+    </details>
   )
 }

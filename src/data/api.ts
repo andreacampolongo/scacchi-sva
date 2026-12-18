@@ -1,6 +1,6 @@
 import type { Role } from '../lib/permissions'
 import type {
-  Attendance, AttendanceWithName, Game, Group, GroupPost, Me, NewTournament, Player, RoundStatus,
+  AccountState, Attendance, AttendanceWithName, Game, Group, GroupPost, Me, NewTournament, Player, RoundStatus,
   Section, Slot, Tournament, TournamentBundle, UserRow,
 } from './types'
 
@@ -19,6 +19,8 @@ export interface DataApi {
   signInWithLink(email: string, redirectTo: string): Promise<string | null>
   signInWithPassword(email: string, password: string): Promise<string | null>
   signOut(): Promise<void>
+  /** Sign-up with email and name: the account waits for an admin's approval. */
+  requestSignup(input: { nome: string; cognome: string; email: string; redirectTo: string }): Promise<string | null>
   acceptPrivacy(version: string): Promise<void>
   demoAccounts?(): { id: string; label: string; descr: string }[]
   demoSignIn?(id: string): Promise<void>
@@ -41,6 +43,8 @@ export interface DataApi {
   // admin
   listUsers(): Promise<UserRow[]>
   setRole(userId: string, role: Role, on: boolean): Promise<string | null>
+  /** Admin: approve ('attivo'), reject ('rifiutato') or put back on hold a sign-up. */
+  setUserStatus(userId: string, stato: AccountState): Promise<string | null>
   setGroupMember(userId: string, groupId: string, on: boolean): Promise<string | null>
   inviteUser(input: { email: string; nome: string; cognome: string; roles: Role[]; groupIds: string[]; redirectTo: string }): Promise<string | null>
   deleteUser(userId: string): Promise<string | null>

@@ -5,7 +5,7 @@ Servono: un account GitHub, un account Supabase (gratuito), Node.js 24+.
 ## 1. Due progetti Supabase
 1. Vai su https://supabase.com → *New project*. Creane due: **sva-test** e **sva-prod** (regione: *Central EU (Frankfurt)*). Annota la password del database.
 2. Per ciascuno, in *Project Settings → API* copia: **Project URL**, **anon public key**, **Project ref** (la parte iniziale dell'URL).
-3. In *Authentication → Sign In / Providers*: lascia attivo *Email*, **disattiva** "Allow new users to sign up" (si entra solo su invito).
+3. In *Authentication → Sign In / Providers*: lascia attivo *Email* e lascia **attivo** "Allow new users to sign up": chi si iscrive resta in attesa finché un admin non lo approva (Admin → Utenti e permessi).
 4. In *Authentication → URL Configuration* aggiungi agli *Redirect URLs*:
    - test: `https://andreacampolongo.github.io/scacchi-sva/test/`
    - prod: `https://andreacampolongo.github.io/scacchi-sva/`
@@ -33,8 +33,9 @@ Da quel momento ogni push su `test` o `main` applica le migrazioni al database g
    ```sql
    insert into public.user_roles (user_id, role)
    select id, 'admin' from auth.users where email = 'TUA-EMAIL';
+   update public.profiles set stato = 'attivo', stato_at = now() where email = 'TUA-EMAIL';
    ```
-3. Da qui in poi gli altri utenti si invitano dall'app (Admin → Utenti).
+3. Da qui in poi gli altri si iscrivono dall'app e li approvi in Admin → Utenti e permessi (oppure li inviti da lì).
 
 ## 4. Dati demo (solo progetto di test)
 ```bash

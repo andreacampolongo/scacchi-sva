@@ -5,9 +5,9 @@ import { isAdmin, hasRole, type Access } from '../lib/permissions'
 import type { DataApi } from './api'
 import { demoSeed, type DemoDb } from './demoSeed'
 import { DEFAULT_OPEN_DAYS, isOpenDay } from '../lib/openDays'
-import type { Group, Me } from './types'
+import { isApproved, type Group, type Me } from './types'
 
-const DB_KEY = 'sva-demo-db-v1'
+const DB_KEY = 'sva-demo-db-v2' // v2: tags 'daniele' and 'mario', pending sign-up
 const USER_KEY = 'sva-demo-user'
 const EVENT = 'sva-demo-change'
 const NOT_ALLOWED = 'Operazione non consentita.'
@@ -37,7 +37,7 @@ window.addEventListener('storage', (e) => {
 function access(userId: string | null): Access {
   const d = db()
   const user = d.users.find((x) => x.id === userId)
-  if (!user) return { roles: [], memberOf: [], teaches: [] }
+  if (!user || !isApproved(user)) return { roles: [], memberOf: [], teaches: [] }
   const slug = (gid: string) => d.groups.find((g) => g.id === gid)?.slug
   return {
     roles: user.roles,
@@ -95,6 +95,16 @@ export const demoApi: DataApi = {
   },
   signInWithLink: async () => 'In modalità demo scegli un utente dall\'elenco.',
   signInWithPassword: async () => 'In modalità demo scegli un utente dall\'elenco.',
+  async requestSignup({ nome, cognome, email }) {
+    const d = db()
+    if (d.users.some((x) => x.email?.toLowerCase() === email.toLowerCase())) return 'Questa email è già iscritta.'
+    const id = newId()
+    d.users.push({ id, email, nome, cognome, roles: [], stato: 'in_attesa', created_at: new Date().toISOString(), consenso_privacy_at: null })
+    commit()
+    if (!PINNED_USER) localStorage.setItem(USER_KEY, id)
+    window.dispatchEvent(new Event(EVENT))
+    return null
+  },
   async signOut() { localStorage.removeItem(USER_KEY); window.dispatchEvent(new Event(EVENT)) },
   async acceptPrivacy() {
     const u = db().users.find((x) => x.id === meId())
@@ -104,7 +114,9 @@ export const demoApi: DataApi = {
     return db().users.map((x) => ({
       id: x.id,
       label: `${x.nome} ${x.cognome}`,
-      descr: [...x.roles, ...access(x.id).memberOf.map((s) => `corso:${s}`)].join(', '),
+      descr: isApproved(x)
+        ? [...x.roles, ...access(x.id).memberOf.map((s) => `tag ${s}`)].join(', ')
+        : x.stato === 'rifiutato' ? 'iscrizione rifiutata' : 'iscrizione in attesa di approvazione',
     }))
   },
   async demoSignIn(id) { localStorage.setItem(USER_KEY, id); window.dispatchEvent(new Event(EVENT)) },
@@ -169,6 +181,16 @@ export const demoApi: DataApi = {
     const u = db().users.find((x) => x.id === userId)!
     u.roles = on ? [...new Set([...u.roles, role])] : u.roles.filter((r) => r !== role)
   }),
+  setUserStatus: (userId, stato) => guardAdmin(() => {
+    const d = db()
+    const user = d.users.find((x) => x.id === userId)!
+    user.stato = stato
+    if (stato === 'rifiutato') {
+      user.roles = []
+      d.members = d.members.filter((m) => m.user_id !== userId)
+      d.instructors = d.instructors.filter((m) => m.user_id !== userId)
+    }
+  }),
   setGroupMember: (user_id, group_id, on) => guardAdmin(() => {
     const d = db()
     d.members = d.members.filter((m) => !(m.user_id === user_id && m.group_id === group_id))
@@ -176,7 +198,7 @@ export const demoApi: DataApi = {
   }),
   inviteUser: ({ email, nome, cognome, roles, groupIds }) => guardAdmin(() => {
     const id = newId()
-    db().users.push({ id, email, nome, cognome, roles, consenso_privacy_at: null })
+    db().users.push({ id, email, nome, cognome, roles, stato: 'attivo', created_at: new Date().toISOString(), consenso_privacy_at: null })
     groupIds.forEach((group_id) => db().members.push({ user_id: id, group_id }))
   }),
   deleteUser: (userId) => guardAdmin(() => {
@@ -188,7 +210,7 @@ export const demoApi: DataApi = {
     d.players.forEach((p) => { if (p.user_id === userId) p.user_id = null })
   }),
   listGroups: async () => (admin() ? db().groups.map(toGroup) : []),
-  createGroup: (nome, slug) => guardAdmin(() => { db().groups.push({ id: newId(), nome, slug, link_materiali: null, attivo: true }) }),
+  createGroup: (nome, slug) => db().groups.some((g) => g.slug === slug) ? Promise.resolve('Esiste già un tag con questo nome.') : guardAdmin(() => { db().groups.push({ id: newId(), nome, slug, link_materiali: null, attivo: true }) }),
   updateGroupLink: (id, link) => guardAdmin(() => { db().groups.find((g) => g.id === id)!.link_materiali = link }),
   setInstructor: (group_id, user_id) => guardAdmin(() => {
     const d = db()
