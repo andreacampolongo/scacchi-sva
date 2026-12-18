@@ -37,6 +37,10 @@ export interface Tournament {
   data_fine: string | null
   cadenza: string | null
   num_turni: number | null
+  /** Scoring system (default 1 / 0.5 / 1; some blitz events use 3 / 1 / 3). Missing in older demo data. */
+  punti_vittoria?: number
+  punti_patta?: number
+  punti_bye?: number
   stato: TournamentStatus
   pubblico: boolean
   iscrizione_aperta: boolean
@@ -51,6 +55,8 @@ export interface Player {
   elo: number | null
   id_fide: string | null
   numero_partenza: number | null
+  /** Official position from the pairing program (tie-breaks included), imported from the TRF. */
+  posizione?: number | null
 }
 export interface Round { id: string; section_id: string; numero: number; inizio: string | null; stato: RoundStatus }
 export interface Game {
