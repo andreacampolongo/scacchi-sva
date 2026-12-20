@@ -1,6 +1,6 @@
 import type { Role } from '../lib/permissions'
 import type {
-  AccountState, Attendance, AttendanceWithName, Game, Group, GroupPost, Me, NewTournament, Player, RoundStatus,
+  AccountState, Attendance, DriveItem, NewPgnGame, PgnGame, Presenza, AttendanceWithName, Game, Group, GroupPost, Me, NewTournament, Player, RoundStatus,
   Section, Slot, Tournament, TournamentBundle, UserRow,
 } from './types'
 
@@ -69,6 +69,19 @@ export interface DataApi {
   deleteRound(id: string): Promise<string | null>
   saveGame(g: Omit<Game, 'id'> & { id?: string }): Promise<string | null>
   deleteGame(id: string): Promise<string | null>
+  /** Check-in: a player sets their own presence while check-in is open; admins anyone, any time. */
+  setPresenza(playerId: string, stato: Presenza): Promise<string | null>
+
+  // database (associati + admin)
+  /** Games where `cognome` is the player; colore = the colour THEY play (null = both). */
+  searchGames(cognome: string, colore: 'bianco' | 'nero' | null): Promise<PgnGame[]>
+  countGames(): Promise<number>
+  importGames(games: NewPgnGame[]): Promise<{ count: number; error: string | null }>
+
+  // didattica: instructors' Drive folders, read through the server (no Google login for users)
+  listDrive(groupId: string, folderId?: string): Promise<{ items: DriveItem[]; error: string | null }>
+  /** Opens (or downloads) a file of the folder. */
+  openDriveFile(groupId: string, item: DriveItem): Promise<string | null>
   /** Live updates for a tournament's games (results, PGNs). Returns an unsubscribe function. */
   watchTournament(id: string, cb: () => void): () => void
 }

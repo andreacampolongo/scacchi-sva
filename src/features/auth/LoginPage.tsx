@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { api } from '../../data'
 import { useAuth } from '../../lib/auth'
-import { Logo } from '../../components/Logo'
+import { Logo, Wordmark } from '../../components/Logo'
 
 const redirectTo = () => window.location.href.split('#')[0]
 
@@ -15,9 +15,10 @@ export function LoginPage() {
   return (
     <div className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-6 p-6">
       <div className="flex flex-col items-center text-center">
-        <Logo size={112} />
-        <h1 className="h1 mt-4">Scacchi Valle dell'Aniene</h1>
-        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">Associazione Sportiva Dilettantistica</p>
+        <Logo size={120} />
+        <h1 className="sr-only">Scacchi Valle dell'Aniene</h1>
+        <div className="mt-4"><Wordmark width={280} /></div>
+        <p className="mt-2 text-xs uppercase tracking-[0.2em] text-gold-dark">Associazione Sportiva Dilettantistica</p>
       </div>
       {api.mode === 'demo' ? <DemoLogin /> : <RealLogin />}
       <SignupForm />

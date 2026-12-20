@@ -14,21 +14,23 @@ In alternativa un admin può **invitare direttamente** una persona (in fondo all
 | Ruolo | Cosa vede |
 |---|---|
 | `admin` | tutto + area Admin, abbinamenti, risultati e PGN |
-| `associato` | Presenze, Didattica, Tornei |
+| `associato` | Presenze, Didattica, Tornei, Database |
 | `torneo` | solo Tornei (i suoi + quelli pubblici) |
 | `istruttore` | le presenze degli allievi dei tag di cui è istruttore |
 
 I ruoli si cambiano in qualsiasi momento: Admin → Utenti e permessi → tocca la persona.
 
 ## Tag istruttore
-Un tag (es. `daniele`) collega **un istruttore** e **la sua cartella sul Drive dell'associazione**. Si gestiscono in **Admin → Tag istruttori**:
-- crea il tag (es. `daniele`, titolo "Didattica di Daniele Pirozzini");
+Un tag (es. `dayamy`) collega **un istruttore** e **la sua cartella sul Drive dell'associazione** (account scacchianiene@gmail.com). Si gestiscono in **Admin → Tag istruttori**:
+- crea il tag (es. `dayamy`, titolo "Didattica di Dayamy");
 - scegli l'istruttore;
 - incolla il link della cartella Drive.
 
-Chi ha il tag `daniele` vede in **Didattica** la cartella di Daniele e i suoi avvisi; Daniele vede le presenze di chi ha il suo tag.
+Gli istruttori di oggi sono tre: `dayamy`, `nico`, `alastra`.
 
-**Attenzione:** l'app mostra il link solo a chi ha il tag, ma è Drive a decidere chi può aprire la cartella. Condividila con le email degli iscritti al tag, non con "chiunque abbia il link".
+Chi ha il tag `dayamy` vede in **Didattica** l'albero delle cartelle di Dayamy e i suoi avvisi, e apre i file **senza accedere a Google**: l'app li legge per lui con l'account di servizio del circolo (vedi [DIDATTICA-DRIVE.md](DIDATTICA-DRIVE.md)). Dayamy vede le presenze di chi ha il suo tag.
+
+Per dare o togliere i materiali a uno studente basta il tag nell'app: non serve condividere la cartella con la sua email.
 
 ## Altro
 - **Accesso:** link via email (consigliato) oppure password.

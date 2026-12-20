@@ -1,6 +1,6 @@
 # S.V.A. — App dell'A.S.D. Scacchi Valle dell'Aniene
 
-App per telefono (PWA) del circolo: **Presenze**, **Didattica**, **Tornei** e area **Admin**.
+App per telefono (PWA) del circolo: **Presenze**, **Didattica**, **Tornei** (con check-in), **Database** partite e area **Admin**.
 
 | Ambiente | Branch | Indirizzo | Database |
 |---|---|---|---|
@@ -10,13 +10,16 @@ App per telefono (PWA) del circolo: **Presenze**, **Didattica**, **Tornei** e ar
 ## Modalità demo
 
 Per vedere l'app con gli occhi di tutti i ruoli insieme, apri **Vedi tutti i ruoli affiancati** dalla schermata di accesso (indirizzo `#/ruoli`).
-Finché Supabase non è configurato l'app parte in **modalità demo**: si sceglie con quale utente entrare (admin, Daniele, Andrea, …) e i dati di esempio restano solo nel browser di chi la usa. Utile per mostrarla al direttivo e per sviluppare. "Ripristina dati demo" nella schermata iniziale riporta tutto allo stato iniziale.
+Finché Supabase non è configurato l'app parte in **modalità demo**: si sceglie con quale utente entrare (admin, Daniele, Andrea, gli istruttori Dayamy, Nico e Alastra, …) e i dati di esempio restano solo nel browser di chi la usa. Utile per mostrarla al direttivo e per sviluppare. "Ripristina dati demo" nella schermata iniziale riporta tutto allo stato iniziale.
 
 ## Documentazione
 - [Primo setup (Supabase, GitHub, chiavi)](docs/SETUP.md)
 - [Come lavoriamo: branch `test` e `main`](docs/CONTRIBUIRE.md)
 - [Gestire utenti e tag](docs/GESTIONE-UTENTI.md)
 - [Importare gli abbinamenti (Vega / CSV)](docs/IMPORT-ABBINAMENTI.md)
+- [Check-in del torneo](docs/CHECK-IN.md)
+- [Didattica: cartelle Drive nell'app](docs/DIDATTICA-DRIVE.md)
+- [Database partite](docs/DATABASE.md)
 - [Backup e cancellazione dati](docs/BACKUP.md)
 - [Fasi del progetto](docs/ROADMAP.md)
 

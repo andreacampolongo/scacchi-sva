@@ -5,9 +5,9 @@ import { visibleSections, type Section } from '../lib/permissions'
 import { ConsentPage } from '../features/privacy/ConsentPage'
 import { PendingPage } from '../features/auth/PendingPage'
 import { isApproved } from '../data/types'
-import { Logo } from './Logo'
+import { Logo, Wordmark } from './Logo'
 import { PINNED_USER } from '../data/demoApi'
-import { IconBook, IconCalendar, IconGear, IconHome, IconTrophy } from './Icons'
+import { IconBoard, IconBook, IconCalendar, IconGear, IconHome, IconTrophy } from './Icons'
 import type { ReactNode } from 'react'
 
 const NAV: Record<Section, { label: string; icon: ReactNode; to: string }> = {
@@ -15,6 +15,7 @@ const NAV: Record<Section, { label: string; icon: ReactNode; to: string }> = {
   presenze: { label: 'Presenze', icon: <IconCalendar />, to: '/presenze' },
   didattica: { label: 'Didattica', icon: <IconBook />, to: '/didattica' },
   tornei: { label: 'Tornei', icon: <IconTrophy />, to: '/tornei' },
+  database: { label: 'Database', icon: <IconBoard />, to: '/database' },
   admin: { label: 'Admin', icon: <IconGear />, to: '/admin' },
 }
 
@@ -38,8 +39,8 @@ export function Layout() {
         <div className="flex items-center gap-3 px-4 py-2.5">
           <Logo size={42} onDark />
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-accent">A.S.D. Scacchi</div>
-            <div className="truncate font-display text-lg font-bold">Valle dell'Aniene</div>
+            <div className="text-[10px] uppercase tracking-[0.2em] text-accent">A.S.D.</div>
+            <Wordmark width={190} light />
           </div>
           {!PINNED_USER && <button className="min-h-11 shrink-0 text-xs text-white/80 underline-offset-2 hover:underline" onClick={signOut}>
             {api.mode === 'demo' ? 'Cambia utente' : 'Esci'}
@@ -58,7 +59,7 @@ export function Layout() {
                 to={NAV[s].to}
                 end={s === 'home'}
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 text-xs ${
+                  `flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-4 text-[11px] sm:text-xs ${
                     isActive ? 'border-accent font-bold text-accent' : 'border-transparent text-white/70'
                   }`
                 }

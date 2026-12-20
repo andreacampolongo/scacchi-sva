@@ -6,8 +6,12 @@ import type { DataApi } from './api'
 import { demoSeed, type DemoDb } from './demoSeed'
 import { DEFAULT_OPEN_DAYS, isOpenDay } from '../lib/openDays'
 import { isApproved, type Group, type Me } from './types'
+import { demoDriveList } from './demoDrive'
+import { matchGames } from '../features/database/pgnDb'
+import { checkinState } from '../features/tornei/checkin'
+import { visibleGroups } from '../lib/permissions'
 
-const DB_KEY = 'sva-demo-db-v2' // v2: tags 'daniele' and 'mario', pending sign-up
+const DB_KEY = 'sva-demo-db-v3' // v3: instructors Dayamy/Nico/Alastra, check-in, games archive
 const USER_KEY = 'sva-demo-user'
 const EVENT = 'sva-demo-change'
 const NOT_ALLOWED = 'Operazione non consentita.'
@@ -288,6 +292,46 @@ export const demoApi: DataApi = {
     return guardAdmin(() => { upsert(db().games, g) })
   },
   deleteGame: (id) => guardAdmin(() => { db().games = db().games.filter((g) => g.id !== id) }),
+  async setPresenza(playerId, stato) {
+    const d = db()
+    const p = d.players.find((x) => x.id === playerId)
+    if (!p) return 'Giocatore non trovato.'
+    if (!admin()) {
+      if (p.user_id !== meId()) return 'Puoi fare il check-in solo per te stesso.'
+      const bundle = await demoApi.getTournament(p.tournament_id)
+      if (!bundle || !checkinState(bundle).open) return 'Il check-in non è aperto.'
+    }
+    const me = d.users.find((x) => x.id === meId())
+    p.presenza = stato
+    p.presenza_at = stato === 'attesa' ? null : new Date().toISOString()
+    p.presenza_da = stato === 'attesa' ? null : `${me?.nome ?? ''} ${me?.cognome ?? ''}`.trim()
+    commit()
+    return null
+  },
+
+  async searchGames(cognome, colore) {
+    const a = access(meId())
+    if (!isAdmin(a) && !hasRole(a, 'associato')) return []
+    return matchGames(db().pgnGames ?? [], cognome, colore)
+  },
+  countGames: async () => (db().pgnGames ?? []).length,
+  async importGames(games) {
+    if (!admin()) return { count: 0, error: NOT_ALLOWED }
+    const d = db()
+    d.pgnGames = [...(d.pgnGames ?? []), ...games.map((g) => ({ ...g, id: newId() }))]
+    commit()
+    return { count: games.length, error: null }
+  },
+
+  async listDrive(groupId, folderId) {
+    const d = db()
+    const g = d.groups.find((x) => x.id === groupId)
+    if (!g || !visibleGroups(access(meId()), [g.slug]).length) return { items: [], error: NOT_ALLOWED }
+    const items = demoDriveList(g.slug, folderId)
+    return items ? { items, error: null } : { items: [], error: 'Cartella non trovata.' }
+  },
+  openDriveFile: async (_groupId, item) =>
+    `In modalità demo i file non si aprono. Con il server attivo "${item.name}" si apre qui, senza accedere a Google.`,
   watchTournament(_id, cb) {
     const onStorage = (e: StorageEvent) => { if (e.key === DB_KEY) { cache = null; cb() } }
     window.addEventListener(EVENT, cb)

@@ -4,9 +4,9 @@ import { moveLabel } from '../../lib/chess/pgn'
 import { IconFirst, IconFlip, IconLast, IconNext, IconPrev } from '../../components/Icons'
 
 /** Read-only board with move navigation. `errorPly` marks where an illegal move was found. */
-export function BoardViewer({ fens, sans, errorToken, startAtEnd = true }: { fens: string[]; sans: string[]; errorToken?: string; startAtEnd?: boolean }) {
+export function BoardViewer({ fens, sans, errorToken, startAtEnd = true, blackBottom = false }: { fens: string[]; sans: string[]; errorToken?: string; startAtEnd?: boolean; blackBottom?: boolean }) {
   const [ply, setPly] = useState(startAtEnd ? sans.length : 0)
-  const [flip, setFlip] = useState(false)
+  const [flip, setFlip] = useState(blackBottom)
   useEffect(() => setPly(startAtEnd ? sans.length : 0), [sans.length, startAtEnd])
   const go = (p: number) => setPly(Math.max(0, Math.min(sans.length, p)))
 
@@ -16,7 +16,7 @@ export function BoardViewer({ fens, sans, errorToken, startAtEnd = true }: { fen
         <Chessboard options={{
           id: 'viewer', position: fens[ply], boardOrientation: flip ? 'black' : 'white', allowDragging: false, showAnimations: true,
           lightSquareStyle: { backgroundColor: '#f3e8d4' }, darkSquareStyle: { backgroundColor: '#b88d55' },
-          boardStyle: { borderRadius: 8, overflow: 'hidden', boxShadow: '0 0 0 3px #1c1a17' },
+          boardStyle: { borderRadius: 8, overflow: 'hidden', boxShadow: '0 0 0 3px #2c2e35' },
         }} />
       </div>
       <div className="grid grid-cols-5 gap-1">

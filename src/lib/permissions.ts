@@ -2,7 +2,7 @@
 // the real enforcement is in the RLS policies (supabase/migrations).
 
 export type Role = 'admin' | 'associato' | 'torneo' | 'istruttore'
-export type Section = 'home' | 'presenze' | 'didattica' | 'tornei' | 'admin'
+export type Section = 'home' | 'presenze' | 'didattica' | 'tornei' | 'database' | 'admin'
 
 export interface Access {
   roles: Role[]
@@ -22,6 +22,8 @@ export function visibleSections(a: Access): Section[] {
   if (admin || hasRole(a, 'associato') || instructor) s.push('presenze')
   if (admin || hasRole(a, 'associato') || instructor) s.push('didattica')
   if (admin || hasRole(a, 'associato') || hasRole(a, 'torneo')) s.push('tornei')
+  // games archive for preparing against an opponent: club members and admins only (not torneo-only)
+  if (admin || hasRole(a, 'associato')) s.push('database')
   if (admin) s.push('admin')
   return s
 }

@@ -41,6 +41,9 @@ export interface Tournament {
   punti_vittoria?: number
   punti_patta?: number
   punti_bye?: number
+  /** check-in opens at this time (null: 00:00 of data_inizio); closed by an admin with checkin_chiuso */
+  checkin_da?: string | null
+  checkin_chiuso?: boolean
   stato: TournamentStatus
   pubblico: boolean
   iscrizione_aperta: boolean
@@ -57,6 +60,41 @@ export interface Player {
   numero_partenza: number | null
   /** Official position from the pairing program (tie-breaks included), imported from the TRF. */
   posizione?: number | null
+  /** check-in: attesa (waiting), presente, assente; who set it and when */
+  presenza?: Presenza
+  presenza_at?: string | null
+  presenza_da?: string | null
+  /** registration status from the Vesus export (CONFIRMED, REGISTERED…) */
+  stato_iscrizione?: string | null
+}
+export type Presenza = 'attesa' | 'presente' | 'assente'
+
+/** A game in the "Database" section archive. */
+export interface PgnGame {
+  id: string
+  bianco: string
+  nero: string
+  risultato: string | null
+  data: string | null
+  evento: string | null
+  sito: string | null
+  turno: string | null
+  eco: string | null
+  elo_bianco: number | null
+  elo_nero: number | null
+  pgn: string
+  fonte: string | null
+}
+export type NewPgnGame = Omit<PgnGame, 'id'>
+
+/** A file or folder in an instructor's Drive folder. */
+export interface DriveItem {
+  id: string
+  name: string
+  mimeType: string
+  isFolder: boolean
+  size: number | null
+  modifiedTime: string | null
 }
 export interface Round { id: string; section_id: string; numero: number; inizio: string | null; stato: RoundStatus }
 export interface Game {

@@ -4,17 +4,12 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { api } from '../../data'
 import { useAuth } from '../../lib/auth'
 import { isAdmin } from '../../lib/permissions'
-import { downloadText } from '../../lib/download'
+import { downloadText, readText } from '../../lib/download'
 import { applyImport, CSV_TEMPLATE, parseCsv, planImport, type GameAction } from './importCsv'
 import { looksLikeTrf, parseTrf, trfPlayerInfo, trfToRows } from './importTrf'
 import type { UserRow } from '../../data/types'
 import { isStandardScoring, scoringLabel, scoringOf } from './standings'
 
-/** Reads a text file as UTF-8, falling back to Windows-1252 (older Vega exports on Windows). */
-async function readText(f: File) {
-  const buf = await f.arrayBuffer()
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf) } catch { return new TextDecoder('windows-1252').decode(buf) }
-}
 import { resultLabel } from './model'
 import { useTournament } from './useTournament'
 

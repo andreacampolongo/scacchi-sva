@@ -31,7 +31,8 @@ const U = {
   nuovo: '00000000-0000-0000-0000-000000000006',
 }
 const G = { daniele: '10000000-0000-0000-0000-000000000001', mario: '10000000-0000-0000-0000-000000000002' }
-const T = { pubblico: '20000000-0000-0000-0000-000000000001', privato: '20000000-0000-0000-0000-000000000002', bozza: '20000000-0000-0000-0000-000000000003' }
+const P = { andrea: '30000000-0000-0000-0000-000000000001', giulia: '30000000-0000-0000-0000-000000000002', andreaFuturo: '30000000-0000-0000-0000-000000000003' }
+const T = { checkin: '20000000-0000-0000-0000-000000000004', futuro: '20000000-0000-0000-0000-000000000005', pubblico: '20000000-0000-0000-0000-000000000001', privato: '20000000-0000-0000-0000-000000000002', bozza: '20000000-0000-0000-0000-000000000003' }
 
 let db: PGlite
 
@@ -66,6 +67,14 @@ beforeAll(async () => {
       ('${T.privato}','Privato','2026-12-20','in_corso',false),
       ('${T.bozza}','Bozza','2026-12-20','bozza',true);
     insert into public.tournament_players (tournament_id, nome, user_id) values ('${T.privato}','Verdi Luca','${U.luca}');
+    insert into public.tournaments (id, nome, data_inizio, stato, pubblico) values
+      ('${T.checkin}','Check-in oggi', current_date - 1, 'pubblicato', false),
+      ('${T.futuro}','Check-in futuro', current_date + 10, 'pubblicato', false);
+    insert into public.tournament_players (id, tournament_id, nome, user_id) values
+      ('${P.andrea}','${T.checkin}','Campolongo Andrea','${U.andrea}'),
+      ('${P.giulia}','${T.checkin}','Bianchi Giulia','${U.giulia}'),
+      ('${P.andreaFuturo}','${T.futuro}','Campolongo Andrea','${U.andrea}');
+    insert into public.pgn_games (bianco, nero, risultato, pgn) values ('Rossi Mario','Verdi Luca','1-0','1. e4 e5 1-0');
   `)
 })
 
@@ -104,7 +113,7 @@ describe('caso Andrea Campolongo (associato + torneo + corso:daniele-pirozzini)'
   })
   it('vede i tornei pubblici ma non le bozze né i tornei privati altrui', async () => {
     const r = await as<{ nome: string }>(U.andrea, 'select nome from public.tournaments order by nome')
-    expect(r.map((x) => x.nome)).toEqual(['Pubblico'])
+    expect(r.map((x) => x.nome)).toEqual(['Check-in futuro', 'Check-in oggi', 'Pubblico'])
   })
   it('vede solo le proprie presenze', async () => {
     const r = await as(U.andrea, 'select * from public.attendances')
@@ -140,7 +149,7 @@ describe('altri ruoli', () => {
     expect(r.map((x) => x.user_id)).toEqual([U.andrea])
   })
   it("l'admin vede tutto e carica formulari", async () => {
-    expect(await as(U.admin, 'select * from public.tournaments')).toHaveLength(3)
+    expect(await as(U.admin, 'select * from public.tournaments')).toHaveLength(5)
     await as(U.admin, `insert into storage.objects (bucket_id, name) values ('formulari','x.jpg')`)
   })
   it("l'admin carica i due formulari di una partita ; Andrea non li vede", async () => {
@@ -152,5 +161,48 @@ describe('altri ruoli', () => {
     await expect(as(U.admin, `insert into public.scoresheets (game_id, storage_path, lato) values ('${g.id}','c.jpg','nero')`)).rejects.toThrow()
     expect(await as(U.andrea, 'select * from public.games')).toHaveLength(1)
     expect(await as(U.andrea, 'select * from public.scoresheets')).toHaveLength(0)
+  })
+})
+
+describe('check-in del torneo', () => {
+  it('il giocatore fa il proprio check-in quando è aperto (dal giorno di inizio)', async () => {
+    await as(U.andrea, `select public.set_presenza('${P.andrea}', 'presente')`)
+    const [r] = await as<{ presenza: string; presenza_da: string }>(U.admin, `select presenza, presenza_da from public.tournament_players where id = '${P.andrea}'`)
+    expect(r.presenza).toBe('presente')
+  })
+  it('può dichiararsi assente', async () => {
+    await as(U.andrea, `select public.set_presenza('${P.andrea}', 'assente')`)
+    const [r] = await as<{ presenza: string }>(U.admin, `select presenza from public.tournament_players where id = '${P.andrea}'`)
+    expect(r.presenza).toBe('assente')
+  })
+  it('non può fare il check-in di un altro giocatore', async () => {
+    await expect(as(U.andrea, `select public.set_presenza('${P.giulia}', 'presente')`)).rejects.toThrow(/te stesso/)
+  })
+  it('prima del giorno di inizio il check-in è chiuso', async () => {
+    await expect(as(U.andrea, `select public.set_presenza('${P.andreaFuturo}', 'presente')`)).rejects.toThrow(/non è aperto/)
+  })
+  it("l'admin può segnare chiunque, anche a check-in chiuso", async () => {
+    await as(U.admin, `select public.set_presenza('${P.andreaFuturo}', 'presente')`)
+    await as(U.admin, `select public.set_presenza('${P.giulia}', 'assente')`)
+    const r = await as<{ presenza: string }>(U.admin, `select presenza from public.tournament_players where id in ('${P.andreaFuturo}','${P.giulia}') order by id`)
+    expect(r.map((x) => x.presenza)).toEqual(['assente', 'presente'])
+  })
+  it('il giocatore non può modificare direttamente la riga', async () => {
+    const r = await as(U.andrea, `update public.tournament_players set presenza = 'presente' where id = '${P.andreaFuturo}' returning id`)
+    expect(r).toHaveLength(0)
+  })
+})
+
+describe('sezione Database (partite PGN)', () => {
+  it('associati e admin vedono le partite', async () => {
+    expect(await as(U.andrea, 'select * from public.pgn_games')).toHaveLength(1)
+    expect(await as(U.admin, 'select * from public.pgn_games')).toHaveLength(1)
+  })
+  it('chi ha solo il ruolo torneo non le vede', async () => {
+    expect(await as(U.luca, 'select * from public.pgn_games')).toHaveLength(0)
+  })
+  it('solo gli admin importano partite', async () => {
+    await expect(as(U.andrea, `insert into public.pgn_games (bianco, nero, pgn) values ('a','b','1. e4 *')`)).rejects.toThrow()
+    await as(U.admin, `insert into public.pgn_games (bianco, nero, pgn) values ('a','b','1. e4 *')`)
   })
 })
