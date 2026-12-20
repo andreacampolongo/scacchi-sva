@@ -11,7 +11,8 @@ Sostituisce il foglio **CHECK IN** dell'app AppSheet: ogni iscritto è **In atte
 Si può ricaricare l'elenco aggiornato quante volte serve: il check-in già fatto non si perde. Email e telefoni **non** vengono salvati nell'app.
 
 ## Il giorno del torneo
-- Il check-in **apre dalle 00:00 del giorno di inizio** (l'admin può anticiparlo o posticiparlo: *Apertura del check-in*).
+- Il check-in **apre dalle 00:00 del giorno di inizio** (torneo del 19 dicembre: dal 19 alle 00:00). L'admin può anticiparlo o posticiparlo: *Apertura del check-in*.
+- Chi è iscritto vede già prima, in Home, il riquadro con giorno e ora di apertura.
 - Ogni giocatore con account vede in **Home** e nel torneo il riquadro **Check-in** con **Ci sarò / Non ci sarò**.
 - Al banco, l'admin apre la scheda **Check-in**: contatori (presenti, assenti, in attesa), ricerca per nome e tre pulsanti per ogni giocatore. Funziona per tutti, anche per chi non ha l'account.
 - Il check-in **si chiude da solo** quando arrivano gli abbinamenti del primo turno (import del file di Vega), oppure con **Chiudi check-in**. Dopo, solo gli admin possono cambiare lo stato.

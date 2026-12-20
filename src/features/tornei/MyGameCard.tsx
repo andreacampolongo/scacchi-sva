@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { api, type TournamentBundle } from '../../data'
 import { useAuth } from '../../lib/auth'
 import { myGame, playerName, resultLabel } from './model'
-import { checkinState } from './checkin'
+import { checkinPending } from './checkin'
 import { MyCheckin } from './CheckinPanel'
 
 /** "Your game": the user's board in the current round of every running tournament they play in;
@@ -29,7 +29,7 @@ export function MyGameCard() {
   const mine = bundles.map((b) => ({ b, m: myGame(b, profile.id) })).filter((x) => x.m)
   const checkins = bundles
     .map((b) => ({ b, p: b.players.find((x) => x.user_id === profile.id) }))
-    .filter((x) => x.p && !myGame(x.b, profile.id) && checkinState(x.b).open)
+    .filter((x) => x.p && !myGame(x.b, profile.id) && checkinPending(x.b))
   return (
     <>
       {checkins.map(({ b, p }) => (

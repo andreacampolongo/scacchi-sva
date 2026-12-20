@@ -96,6 +96,7 @@ export function demoSeed(today: string): DemoDb {
     players: [
       ...names.map(([nome, user_id, elo], i) => ({ id: P(i + 1), tournament_id: T, section_id: S, user_id, nome, elo, id_fide: null, numero_partenza: i + 1 })),
       { id: 'p-soc-luca', tournament_id: 't-sociale', section_id: 's-soc', user_id: 'u-luca', nome: 'Verdi Luca', elo: 1720, id_fide: null, numero_partenza: 1 },
+      { id: 'p-soc-andrea', tournament_id: 't-sociale', section_id: 's-soc', user_id: 'u-andrea', nome: 'Campolongo Andrea', elo: 1650, id_fide: null, numero_partenza: 2, presenza: 'attesa' },
       ...([
         ['Esterno Paolo', null, 1810, 's-ra', 'presente'], ['Rossi Mario', 'u-mario', 1850, 's-ra', 'presente'], ['Verdi Luca', 'u-luca', 1720, 's-rb', 'attesa'],
         ['Campolongo Andrea', 'u-andrea', 1650, 's-rb', 'attesa'], ['Bianchi Giulia', 'u-giulia', 1500, 's-rb', 'assente'], ['Blu Franco', null, 1450, 's-rb', 'attesa'],
