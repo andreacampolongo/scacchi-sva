@@ -12,7 +12,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['favicon-64.png', 'apple-touch-icon.png', 'logo-mark.png', 'wordmark.png', 'wordmark-light.png'],
       manifest: {
         name: 'Scacchi Valle dell\'Aniene',
         short_name: 'S.V.A.',
@@ -21,8 +21,12 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         background_color: '#f7f2e9',
-        theme_color: '#1c1a17',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
+        theme_color: '#2c2e35',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
     }),
   ],

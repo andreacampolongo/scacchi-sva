@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase'
 import type { Role } from '../lib/permissions'
 import type { DataApi } from './api'
-import type { Attendance, Group, Me, Profile, UserRow } from './types'
+import type { Attendance, DriveItem, Group, Me, PgnGame, Profile, UserRow } from './types'
 import { DEFAULT_OPEN_DAYS } from '../lib/openDays'
 
 const err = (e: { message: string } | null) => (e ? 'Operazione non riuscita: ' + e.message : null)
@@ -168,9 +168,50 @@ export const supabaseApi: DataApi = {
     return err((id ? await supabase.from('games').update(row).eq('id', id) : await supabase.from('games').insert(row)).error)
   },
   async deleteGame(id) { return err((await supabase.from('games').delete().eq('id', id)).error) },
+  async setPresenza(p, nuova) { return err((await supabase.rpc('set_presenza', { p, nuova })).error) },
+
+  async searchGames(cognome, colore) {
+    const q = cognome.trim().replace(/[%_,()]/g, ' ').trim()
+    if (!q) return []
+    let req = supabase.from('pgn_games').select('*').order('data', { ascending: false }).limit(500)
+    if (colore === 'bianco') req = req.ilike('bianco', `${q}%`)
+    else if (colore === 'nero') req = req.ilike('nero', `${q}%`)
+    else req = req.or(`bianco.ilike.${q}%,nero.ilike.${q}%`)
+    return ((await req).data ?? []) as PgnGame[]
+  },
+  async countGames() { return (await supabase.from('pgn_games').select('id', { count: 'exact', head: true })).count ?? 0 },
+  async importGames(games) {
+    let count = 0
+    for (let i = 0; i < games.length; i += 500) {
+      const { error } = await supabase.from('pgn_games').insert(games.slice(i, i + 500))
+      if (error) return { count, error: err(error) }
+      count += Math.min(500, games.length - i)
+    }
+    return { count, error: null }
+  },
+
+  async listDrive(group_id, folder_id) {
+    const { data, error } = await supabase.functions.invoke('drive', { body: { group_id, folder_id } })
+    if (error) return { items: [], error: 'Impossibile leggere la cartella: ' + error.message }
+    return { items: (data as { items: DriveItem[] }).items, error: null }
+  },
+  async openDriveFile(group_id, item) {
+    // open the tab now (user gesture), fill it when the file arrives
+    const w = window.open('', '_blank')
+    const { data, error } = await supabase.functions.invoke('drive', { body: { group_id, file_id: item.id } })
+    if (error || !(data instanceof Blob)) { w?.close(); return 'Impossibile aprire il file' + (error ? ': ' + error.message : '.') }
+    const url = URL.createObjectURL(data)
+    if (w) w.location.href = url
+    else { const a = document.createElement('a'); a.href = url; a.download = item.name; a.click() }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    return null
+  },
   watchTournament(id, cb) {
     // RLS also applies to Realtime: users only receive rows they can read.
-    const ch = supabase.channel(`t-${id}`).on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, cb).subscribe()
+    const ch = supabase.channel(`t-${id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, cb)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tournament_players', filter: `tournament_id=eq.${id}` }, cb)
+      .subscribe()
     return () => { supabase.removeChannel(ch) }
   },
 }

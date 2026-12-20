@@ -8,8 +8,9 @@ import { downloadText, fileSafe } from '../../lib/download'
 import { currentRound, exportPgn, myGame, playerName, RESULTS, resultLabel, STATO_TORNEO, STATO_TURNO } from './model'
 import { fmtPoints, isStandardScoring, scoringLabel, scoringOf, standings } from './standings'
 import { useTournament } from './useTournament'
+import { CheckinDesk, MyCheckin, PresenzaBadge } from './CheckinPanel'
 
-type Tab = 'turni' | 'classifica' | 'giocatori'
+type Tab = 'turni' | 'classifica' | 'giocatori' | 'check-in'
 const report = (e: string | null) => { if (e) alert(e) }
 
 export function TournamentDetail() {
@@ -17,7 +18,7 @@ export function TournamentDetail() {
   const { bundle } = useTournament(id)
   const { profile, access } = useAuth()
   const admin = isAdmin(access)
-  const [tab, setTab] = useState<Tab>('turni')
+  const [tab, setTab] = useState<Tab | null>(null)
   const [sectionId, setSectionId] = useState<string | null>(null)
 
   const section = bundle ? bundle.sections.find((s) => s.id === sectionId) ?? bundle.sections[0] : undefined
@@ -34,6 +35,10 @@ export function TournamentDetail() {
 
   const t = bundle.tournament
   const mine = profile ? myGame(bundle, profile.id) : null
+  const myPlayer = profile ? bundle.players.find((p) => p.user_id === profile.id) : undefined
+  const tabs: Tab[] = admin ? ['turni', 'classifica', 'giocatori', 'check-in'] : ['turni', 'classifica', 'giocatori']
+  // before the first round the check-in desk is what admins need
+  const shown: Tab = tab ?? (admin && bundle.games.length === 0 && bundle.players.length > 0 ? 'check-in' : 'turni')
 
   return (
     <>
@@ -71,16 +76,19 @@ export function TournamentDetail() {
         </div>
       )}
 
-      <nav className="grid grid-cols-3 gap-1 rounded-xl bg-sand p-1">
-        {(['turni', 'classifica', 'giocatori'] as Tab[]).map((x) => (
-          <button key={x} onClick={() => setTab(x)} className={`min-h-10 rounded-lg text-sm font-semibold capitalize ${tab === x ? 'bg-white shadow' : 'text-stone-600'}`}>{x}</button>
+      {myPlayer && !mine && <MyCheckin bundle={bundle} player={myPlayer} />}
+
+      <nav className={`grid gap-1 rounded-xl bg-sand p-1 ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+        {tabs.map((x) => (
+          <button key={x} onClick={() => setTab(x)} className={`min-h-10 rounded-lg text-sm font-semibold capitalize ${shown === x ? 'bg-white shadow' : 'text-stone-600'}`}>{x}</button>
         ))}
       </nav>
 
-      {!section && <p className="text-stone-500">{admin ? 'Aggiungi una sezione da "Modifica torneo".' : 'Nessuna informazione disponibile.'}</p>}
-      {section && tab === 'turni' && <Rounds bundle={bundle} sectionId={section.id} admin={admin} myPlayerId={bundle.players.find((p) => p.user_id === profile?.id)?.id} />}
-      {section && tab === 'classifica' && <Standings bundle={bundle} sectionId={section.id} />}
-      {section && tab === 'giocatori' && <Players bundle={bundle} sectionId={section.id} />}
+      {shown === 'check-in' && <CheckinDesk bundle={bundle} />}
+      {!section && shown !== 'check-in' && <p className="text-stone-500">{admin ? 'Aggiungi una sezione da "Modifica torneo".' : 'Nessuna informazione disponibile.'}</p>}
+      {section && shown === 'turni' && <Rounds bundle={bundle} sectionId={section.id} admin={admin} myPlayerId={bundle.players.find((p) => p.user_id === profile?.id)?.id} />}
+      {section && shown === 'classifica' && <Standings bundle={bundle} sectionId={section.id} />}
+      {section && shown === 'giocatori' && <Players bundle={bundle} sectionId={section.id} admin={admin} />}
     </>
   )
 }
@@ -239,14 +247,14 @@ function Standings({ bundle, sectionId }: { bundle: TournamentBundle; sectionId:
   )
 }
 
-function Players({ bundle, sectionId }: { bundle: TournamentBundle; sectionId: string }) {
+function Players({ bundle, sectionId, admin }: { bundle: TournamentBundle; sectionId: string; admin: boolean }) {
   const ps = bundle.players.filter((p) => p.section_id === sectionId)
   return (
     <ul className="card divide-y divide-stone-100 p-0 text-sm">
       {ps.map((p) => (
         <li key={p.id} className="flex justify-between p-3">
           <span><span className="mr-2 text-stone-400">{p.numero_partenza}</span>{p.nome}</span>
-          <span className="text-stone-500">{p.elo ?? ''}</span>
+          <span className="flex items-center gap-2 text-stone-500">{p.elo ?? ''}{admin && bundle.games.length === 0 && <PresenzaBadge p={p} />}</span>
         </li>
       ))}
       {ps.length === 0 && <li className="p-3 text-stone-500">Nessun giocatore iscritto.</li>}

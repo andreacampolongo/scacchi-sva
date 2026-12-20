@@ -20,3 +20,7 @@ export const IconPrev = () => <Icon><path d="M15 6l-7 6 7 6z" /></Icon>
 export const IconNext = () => <Icon><path d="M9 6l7 6-7 6z" /></Icon>
 export const IconLast = () => <Icon><path d="M18 5v14M6 6l7 6-7 6z" /></Icon>
 export const IconFlip = () => <Icon><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" /></Icon>
+export const IconFolder = () => <Icon><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></Icon>
+export const IconFile = () => <Icon><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" /></Icon>
+export const IconBoard = () => <Icon><rect x="3.5" y="3.5" width="17" height="17" rx="1.5" /><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17" /></Icon>
+export const IconSearch = () => <Icon><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></Icon>
