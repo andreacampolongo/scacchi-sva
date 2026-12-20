@@ -4,9 +4,9 @@ import { GroupsAdmin } from './GroupsAdmin'
 import { SlotsAdmin } from './SlotsAdmin'
 
 const TABS = [
-  { to: '', label: 'Utenti' },
-  { to: 'corsi', label: 'Corsi' },
-  { to: 'fasce', label: 'Fasce orarie' },
+  { to: '/admin', label: 'Utenti e permessi' },
+  { to: '/admin/tag', label: 'Tag istruttori' },
+  { to: '/admin/fasce', label: 'Orari' },
 ]
 
 export function AdminPage() {
@@ -22,7 +22,7 @@ export function AdminPage() {
       </nav>
       <Routes>
         <Route index element={<UsersAdmin />} />
-        <Route path="corsi" element={<GroupsAdmin />} />
+        <Route path="tag" element={<GroupsAdmin />} />
         <Route path="fasce" element={<SlotsAdmin />} />
       </Routes>
     </>

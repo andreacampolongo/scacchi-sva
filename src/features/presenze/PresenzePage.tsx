@@ -1,36 +1,40 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { addWeeks } from 'date-fns'
+import { api, type Attendance, type AttendanceWithName, type Slot } from '../../data'
 import { useAuth } from '../../lib/auth'
 import { isAdmin } from '../../lib/permissions'
-import { fmtDay, fmtShort, isoDay, weekDays } from '../../lib/dates'
-import {
-  attendancesForDay, cancelPresence, listSlots, markPresent, myAttendances,
-  type Attendance, type DayAttendance, type Slot,
-} from './api'
+import { fmtDay, fmtShort, fromIso, isoDay, weekDays } from '../../lib/dates'
+import { isOpenDay, nextOpenDays, openDaysLabel } from '../../lib/openDays'
+import { useOpenDays } from '../../lib/useOpenDays'
 
 export function PresenzePage() {
-  const { session, access } = useAuth()
-  const uid = session!.user.id
+  const { access } = useAuth()
   const canSeeOthers = isAdmin(access) || access.teaches.length > 0
   const [week, setWeek] = useState(0)
   const days = useMemo(() => weekDays(addWeeks(new Date(), week)), [week])
   const [slots, setSlots] = useState<Slot[]>([])
   const [mine, setMine] = useState<Attendance[]>([])
-  const [selected, setSelected] = useState(isoDay(new Date()))
+  const openDays = useOpenDays()
+  const [picked, setPicked] = useState<string | null>(null)
+  // default: the first opening day of the week shown (or the next one from today)
+  const selected = picked && days.some((d) => isoDay(d) === picked)
+    ? picked
+    : isoDay(nextOpenDays(week === 0 ? new Date() : days[0], openDays, 1)[0])
+  const setSelected = setPicked
+  const open = isOpenDay(fromIso(selected), openDays)
   const [nota, setNota] = useState('')
-  const [others, setOthers] = useState<DayAttendance[]>([])
+  const [others, setOthers] = useState<AttendanceWithName[]>([])
 
-  useEffect(() => { listSlots().then(setSlots) }, [])
-  const refresh = () => myAttendances(uid, isoDay(days[0]), isoDay(days[6])).then(setMine)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { refresh() }, [days])
-  useEffect(() => { if (canSeeOthers) attendancesForDay(selected).then(setOthers) }, [selected, canSeeOthers, mine])
+  useEffect(() => { api.listSlots().then(setSlots) }, [])
+  const refresh = useCallback(() => api.myAttendances(isoDay(days[0]), isoDay(days[6])).then(setMine), [days])
+  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => { if (canSeeOthers) api.attendancesForDay(selected).then(setOthers) }, [selected, canSeeOthers, mine])
 
   const options: (Slot | null)[] = slots.length ? slots : [null]
   async function toggle(slot: Slot | null) {
     const ex = mine.find((a) => a.giorno === selected && a.slot_id === (slot?.id ?? null))
-    if (ex) await cancelPresence(ex.id)
-    else await markPresent(uid, selected, slot?.id ?? null, nota)
+    const error = ex ? await api.cancelPresence(ex.id) : await api.markPresent(selected, slot?.id ?? null, nota)
+    if (error) alert(error)
     setNota('')
     refresh()
   }
@@ -47,16 +51,18 @@ export function PresenzePage() {
         {days.map((d) => {
           const key = isoDay(d)
           const on = mine.some((a) => a.giorno === key)
+          const closed = !isOpenDay(d, openDays)
           return (
-            <button key={key} onClick={() => setSelected(key)}
-              className={`min-h-14 rounded-xl text-xs ${selected === key ? 'bg-brand text-white' : 'bg-white ring-1 ring-slate-200'}`}>
-              {fmtShort(d).split(' ')[0]}<br /><b>{d.getDate()}</b>{on && <div>●</div>}
+            <button key={key} onClick={() => setSelected(key)} disabled={closed} aria-label={`${fmtDay(d)}${closed ? ' (chiuso)' : ''}`}
+              className={`min-h-14 rounded-xl text-xs ${closed ? 'text-stone-300' : selected === key ? 'bg-brand text-white' : 'bg-white font-semibold ring-1 ring-accent'}`}>
+              {fmtShort(d).split(' ')[0]}<br /><b>{d.getDate()}</b>{on && <div className="text-accent">●</div>}
             </button>
           )
         })}
       </div>
-      <section className="card space-y-3">
-        <h2 className="h2 capitalize">{fmtDay(new Date(selected + 'T00:00:00'))}</h2>
+      <p className="text-center text-xs text-stone-500">Il circolo è aperto il {openDaysLabel(openDays)}.</p>
+      {open && <section className="card space-y-3">
+        <h2 className="h2 capitalize">{fmtDay(fromIso(selected))}</h2>
         <input className="input" placeholder="Nota (facoltativa), es. arrivo tardi" value={nota} onChange={(e) => setNota(e.target.value)} />
         {options.map((s) => {
           const on = mine.some((a) => a.giorno === selected && a.slot_id === (s?.id ?? null))
@@ -66,16 +72,19 @@ export function PresenzePage() {
             </button>
           )
         })}
-      </section>
+      </section>}
       {canSeeOthers && (
         <section className="card space-y-2">
-          <h2 className="h2">Presenti: {others.length}</h2>
-          <ul className="divide-y divide-slate-100 text-sm">
+          <h2 className="h2">Presenti: {new Set(others.map((a) => a.user_id)).size}</h2>
+          {slots.map((s) => (
+            <p key={s.id} className="text-sm text-stone-600">{s.nome}: <b>{others.filter((a) => a.slot_id === s.id).length}</b></p>
+          ))}
+          <ul className="divide-y divide-stone-100 text-sm">
             {others.map((a) => (
               <li key={a.id} className="py-2">
-                {a.profiles ? `${a.profiles.nome} ${a.profiles.cognome}` : '—'}
+                {a.nome} {a.cognome}
                 {a.slot_id && <span className="chip ml-2">{slots.find((s) => s.id === a.slot_id)?.nome}</span>}
-                {a.nota && <div className="text-slate-500">{a.nota}</div>}
+                {a.nota && <div className="text-stone-500">{a.nota}</div>}
               </li>
             ))}
           </ul>

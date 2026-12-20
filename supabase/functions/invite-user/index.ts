@@ -18,6 +18,8 @@ Deno.serve(async (req) => {
   if (error || !data.user) return json({ error: error?.message ?? 'invite failed' }, 400)
 
   const uid = data.user.id
+  // invited by an admin: approved straight away
+  await admin.from('profiles').update({ stato: 'attivo', stato_at: new Date().toISOString() }).eq('id', uid)
   const r = (roles as string[]).filter((x) => ROLES.includes(x)).map((role) => ({ user_id: uid, role }))
   if (r.length) await admin.from('user_roles').upsert(r)
   const g = (group_ids as string[]).map((group_id) => ({ user_id: uid, group_id }))
