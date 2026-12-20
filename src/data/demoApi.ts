@@ -11,7 +11,7 @@ import { matchGames } from '../features/database/pgnDb'
 import { checkinState } from '../features/tornei/checkin'
 import { visibleGroups } from '../lib/permissions'
 
-const DB_KEY = 'sva-demo-db-v3' // v3: instructors Dayamy/Nico/Alastra, check-in, games archive
+const DB_KEY = 'sva-demo-db-v4' // v4: Andrea registered to an upcoming tournament (check-in not open yet)
 const USER_KEY = 'sva-demo-user'
 const EVENT = 'sva-demo-change'
 const NOT_ALLOWED = 'Operazione non consentita.'

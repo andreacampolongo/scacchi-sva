@@ -1,6 +1,7 @@
 // Tournament check-in, modelled on the club's "CHECK IN" sheet (Presenza: ATTESA / Presente / Assente).
 // Registrations come from the Vesus export (sheet "VESUS"): Status, Tournament, Name, Id, Rating…
 import { format } from 'date-fns'
+import { it } from 'date-fns/locale'
 import type { DataApi } from '../../data/api'
 import type { Player, Presenza, Tournament, TournamentBundle } from '../../data/types'
 import { fromIso } from '../../lib/dates'
@@ -22,9 +23,13 @@ export function checkinState(b: TournamentBundle, now = new Date()): CheckinStat
   if (t.checkin_chiuso) return { open: false, reason: 'Il check-in è stato chiuso dagli organizzatori.' }
   if (!['pubblicato', 'in_corso'].includes(t.stato)) return { open: false, reason: 'Il torneo non è aperto.' }
   if (b.games.length > 0) return { open: false, reason: 'Il check-in si è chiuso con gli abbinamenti del primo turno.' }
-  if (now < opens) return { open: false, reason: `Il check-in apre ${format(opens, "dd/MM/yyyy 'alle' HH:mm")}.` }
+  if (now < opens) return { open: false, reason: `Il check-in apre ${format(opens, "EEEE d MMMM 'alle ore' HH:mm", { locale: it })}: da quel momento potrai confermare se ci sarai.` }
   return { open: true, reason: 'Check-in aperto: conferma se ci sarai.' }
 }
+
+/** Tournaments where the player still has a check-in ahead or in progress (home reminder). */
+export const checkinPending = (b: TournamentBundle) =>
+  b.games.length === 0 && !b.tournament.checkin_chiuso && ['pubblicato', 'in_corso'].includes(b.tournament.stato)
 
 export const presenzaOf = (p: Player): Presenza => p.presenza ?? 'attesa'
 

@@ -74,3 +74,11 @@ describe('iscritti dall\'export di Vesus', () => {
     expect(parseRegistrations('Rossi Mario\tOpen A').error).toMatch(/Name/)
   })
 })
+
+describe('avviso prima dell\'apertura', () => {
+  it('dice giorno e ora di apertura (le 00:00 del giorno di inizio)', () => {
+    const s = checkinState(bundle(), new Date('2026-12-18T12:00:00'))
+    expect(s.open).toBe(false)
+    expect(s.reason).toContain('domenica 20 dicembre alle ore 00:00')
+  })
+})
